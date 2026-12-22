@@ -280,7 +280,7 @@
 
   function rowHtml(r, groupSize) {
     var st = stateOf(r);
-    var where = [r.tingkatan, r.kelas, r.namakelas].filter(function (x) { return x; }).join(' \u00b7 ');
+    var where = r.namakelas ? r.namakelas : [r.tingkatan, r.kelas].filter(function (x) { return x; }).join(' \u00b7 ');
     var html = '<button type="button" class="rowitem" data-open="' + esc(r.id) + '">'
       + '<span class="body">'
       + '<span class="top"><span class="per">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
