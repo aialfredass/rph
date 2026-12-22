@@ -223,7 +223,7 @@
   if (TOKEN) {
     showApp();
   } else {
-    jsonp({ fn: 'status' }).then(function (s) { showGate(!s || !s.setup); }).catch(function () {
+    jsonp({ fn: 'status' }).then(function (s) { showGate(!!(s && s.setup)); }).catch(function () {
       showGate(false);
       msg('Tidak dapat menghubungi pelayan.', 'err');
     });
