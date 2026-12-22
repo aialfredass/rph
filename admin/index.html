@@ -57,7 +57,7 @@
 
 <script>
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbzoQA0sUA9EtjykJo6XDgS76eaz4NwLisZU5Y3qtMoYxIxZpocuxrZ8WXwIjNlbovVKHQ/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbwKIB-CSoHGWHrq4WjYKD78eOFsftqbCheq2iHP4lPfqEkyRlcdds_Qwj9tnGX6c3x7WA/exec';
   var TOKEN = localStorage.getItem('rph_token') || '';
   var isSetup = false;
 
@@ -223,7 +223,7 @@
   if (TOKEN) {
     showApp();
   } else {
-    jsonp({ fn: 'status' }).then(function (s) { showGate(!!(s && s.setup)); }).catch(function () {
+    jsonp({ fn: 'status' }).then(function (s) { showGate(!s || !s.setup); }).catch(function () {
       showGate(false);
       msg('Tidak dapat menghubungi pelayan.', 'err');
     });
