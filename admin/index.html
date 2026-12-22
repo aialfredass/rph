@@ -13,6 +13,13 @@
   h1{font-size:21px;margin:6px 0 6px}
   .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
   .card{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:16px;margin:12px 0}
+  .day{border:1px solid #dbe4df;border-radius:16px;background:#fbfcfb;padding:12px;margin:16px 0}
+  .dayhead{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:2px 0 4px}
+  .dayhead .who{font-size:16px;font-weight:700}
+  .dayhead .when{font-size:13px;color:var(--muted)}
+  .lesson{background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:10px 0 0}
+  .lessonhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .lessonhead .num{font-weight:700;font-size:14px;color:var(--green)}
   label{display:block;font-size:13px;font-weight:600;margin:0 0 8px;color:#33443b}
   input[type=password],input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
   button{padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit;width:100%;margin-top:12px}
@@ -23,10 +30,13 @@
   .msg{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;display:none}
   .msg.err{display:block;background:#fdecea;color:#a12b1f}
   .msg.ok{display:block;background:#e8f5ee;color:#15603d}
-  .who{font-weight:700}
   .pills{margin-top:6px}
   .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
-  .txt{white-space:pre-wrap;font-size:14px;line-height:1.45;max-height:280px;overflow:auto;margin:10px 0 0;background:#fafbfa;border-radius:8px;padding:10px}
+  .f{margin:10px 0 0}
+  .f .k{font-size:12px;font-weight:700;color:#4a5f54;margin-bottom:2px}
+  .f .v{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  .f.key{background:#f1f7f3;border-radius:10px;padding:10px}
+  .f.key .k{color:var(--green)}
   a{color:var(--green)}
   small{color:#6b7d73}
   footer{margin-top:18px;font-size:12px;color:#7d8b83;text-align:center}
@@ -46,19 +56,21 @@
 
   <div id="app" style="display:none">
     <div class="bar">
-      <input id="q" type="text" placeholder="Cari nama, kelas, teks...">
+      <input id="q" type="text" placeholder="Cari nama, tingkatan, tajuk, apa yang diajar...">
       <button id="search" type="button">Cari</button>
     </div>
     <div id="list"></div>
   </div>
 
-  <footer>Halaman pentadbir. Jangan kongsi pautan ini.<br><a href="../" style="color:#6b7d73;font-size:12px;text-decoration:none">Kembali</a></footer>
+  <footer>Halaman pentadbir. Jangan kongsi pautan ini.<br><a href="../" style="color:#7d8b83;font-size:12px;text-decoration:none">Kembali</a></footer>
 </main>
 
 <script>
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbx1ZJm29rvEv_r5Uj3W809MRNFZByfiApP7YFKQUqhL6JPm5j4J9r5qaOHvUNb2Gr5pBg/exec';
-  var TOKEN = localStorage.getItem('rph_token') || '';
+  /* The password is never remembered: it lives in this page's memory only,
+     is asked again on every visit, and the server checks it on every request. */
+  var PW = null;
   var isSetup = false;
 
   var gate = document.getElementById('gate');
@@ -117,8 +129,10 @@
 
   function showGate(setup) {
     isSetup = !!setup;
+    PW = null;
     gate.style.display = 'block';
     app.style.display = 'none';
+    list.innerHTML = '';
     lab.textContent = isSetup ? 'Set the admin password (first time), at least 8 characters' : 'Admin password';
     goBtn.textContent = isSetup ? 'Set password' : 'Sign in';
     pass.value = '';
@@ -128,46 +142,113 @@
   function showApp() {
     gate.style.display = 'none';
     app.style.display = 'block';
-    load('');
   }
 
-  function render(data) {
+  function lessonNum(p) {
+    var m = /Pelajaran\s*(\d+)/i.exec(String(p || ''));
+    return m ? Number(m[1]) : 9;
+  }
+
+  function dateKey(t) {
+    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(String(t || ''));
+    if (!m) return 0;
+    var full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var mi = full.indexOf(m[2]);
+    if (mi < 0) {
+      for (var i = 0; i < full.length; i++) {
+        if (full[i].slice(0, 3) === m[2].slice(0, 3)) { mi = i; break; }
+      }
+    }
+    if (mi < 0) return 0;
+    return Number(m[3]) * 10000 + (mi + 1) * 100 + Number(m[1]);
+  }
+
+  function field(k, v, key) {
+    v = String(v == null ? '' : v).trim();
+    if (!v) return '';
+    return '<div class="f' + (key ? ' key' : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+  }
+
+  function lessonHtml(r) {
+    var html = '<div class="lesson"><div class="lessonhead">'
+      + '<span class="num">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
+      + (r.masa ? '<span class="pill">' + esc(r.masa) + '</span>' : '')
+      + (r.tingkatan ? '<span class="pill">' + esc(r.tingkatan) + '</span>' : '')
+      + (r.kelas ? '<span class="pill">' + esc(r.kelas) + '</span>' : '')
+      + (r.subjek ? '<span class="pill">' + esc(r.subjek) + '</span>' : '')
+      + '</div>';
+    html += field('Apa yang diajar dalam pelajaran ini', r.diajar, true);
+    html += field('Tajuk', r.tajuk);
+    html += field('Standard Kandungan / Standard Pembelajaran', r.standard);
+    html += field('Objektif', r.objektif);
+    html += field('Aktiviti / Langkah Pengajaran', r.aktiviti);
+    html += field('Bahan Bantu Mengajar', r.bahan);
+    html += field('Penilaian', r.penilaian);
+    html += field('Refleksi', r.refleksi);
+    html += field('RPH penuh', r.text);
+    if (r.fileName) {
+      html += '<div class="f"><div class="k">Fail</div><div class="v"><a href="#" data-file="' + esc(r.fileId) + '" data-name="' + esc(r.fileName) + '">Buka fail: ' + esc(r.fileName) + '</a></div></div>';
+    }
+    html += '<p><small>Diterima ' + esc(r.when) + ' &middot; ID ' + esc(r.id) + '</small></p></div>';
+    return html;
+  }
+
+  function render(data, term) {
     if (!data || !data.ok) {
-      list.innerHTML = '<div class="card">Sesi tamat. Sila masuk semula.</div>';
-      TOKEN = '';
-      localStorage.removeItem('rph_token');
-      jsonp({ fn: 'status' }).then(function (st) {
-        showGate(!st || !st.setup);
-      }).catch(function () {
-        showGate(false);
-      });
+      showGate(!!(data && data.setup));
+      if (data && data.error) msg(data.error, 'err');
       return;
     }
+    showApp();
     sub.textContent = data.total + ' hantaran. Menunjukkan ' + data.rows.length + ' terkini.';
     if (!data.rows.length) {
-      list.innerHTML = '<div class="card">Tiada hantaran lagi.</div>';
+      list.innerHTML = '<div class="card">' + (term ? 'Tiada hasil untuk carian itu.' : 'Tiada hantaran lagi.') + '</div>';
       return;
     }
-    var html = '';
+
+    var groups = {};
+    var order = [];
     for (var i = 0; i < data.rows.length; i++) {
       var r = data.rows[i];
-      html += '<div class="card"><span class="who">' + esc(r.teacher) + '</span>'
-        + (r.school ? ' &middot; ' + esc(r.school) : '')
-        + '<div class="pills">'
-        + '<span class="pill">' + esc(r.kelas || 'Tiada kelas') + '</span>'
-        + '<span class="pill">' + esc(r.tarikh || 'Tiada tarikh') + '</span>'
-        + '<span class="pill">' + esc(r.when) + '</span>'
-        + '</div>';
-      if (r.text) html += '<div class="txt">' + esc(r.text) + '</div>';
-      if (r.fileName) {
-        html += '<p><a href="#" data-file="' + esc(r.fileId) + '" data-name="' + esc(r.fileName) + '">Buka fail: ' + esc(r.fileName) + '</a></p>';
+      var key = String(r.teacher || '').toLowerCase() + '|' + String(r.tarikh || '');
+      if (!groups[key]) {
+        groups[key] = { teacher: r.teacher, tarikh: r.tarikh, school: r.school, rows: [] };
+        order.push(key);
       }
-      html += '<p><small>ID ' + esc(r.id) + '</small></p></div>';
+      if (!groups[key].school && r.school) groups[key].school = r.school;
+      groups[key].rows.push(r);
+    }
+
+    order.sort(function (a, b) {
+      var ga = groups[a], gb = groups[b];
+      var d = dateKey(gb.tarikh) - dateKey(ga.tarikh);
+      if (d) return d;
+      return String(ga.teacher || '').toLowerCase() < String(gb.teacher || '').toLowerCase() ? -1 : 1;
+    });
+
+    var html = '';
+    for (var k = 0; k < order.length; k++) {
+      var g = groups[order[k]];
+      g.rows.sort(function (a, b) {
+        var d = lessonNum(a.pelajaran) - lessonNum(b.pelajaran);
+        if (d) return d;
+        return String(a.when || '') < String(b.when || '') ? -1 : 1;
+      });
+      html += '<div class="day"><div class="dayhead"><span class="who">' + esc(g.teacher || '(tanpa nama)') + '</span>'
+        + '<span class="when">' + esc(g.tarikh || 'Tiada tarikh') + '</span></div>'
+        + '<div class="pills"><span class="pill">' + g.rows.length + ' pelajaran</span>'
+        + (g.school ? '<span class="pill">' + esc(g.school) + '</span>' : '')
+        + '</div>';
+      for (var j = 0; j < g.rows.length; j++) {
+        html += lessonHtml(g.rows[j]);
+      }
+      html += '</div>';
     }
     list.innerHTML = html;
+
     var links = list.querySelectorAll('a[data-file]');
-    for (var j = 0; j < links.length; j++) {
-      links[j].addEventListener('click', function (ev) {
+    for (var n = 0; n < links.length; n++) {
+      links[n].addEventListener('click', function (ev) {
         ev.preventDefault();
         openFile(this.getAttribute('data-file'), this.getAttribute('data-name'));
       });
@@ -175,17 +256,21 @@
   }
 
   function load(term) {
+    if (!PW) { showGate(isSetup); return; }
     list.innerHTML = '<div class="card"><small>Memuatkan...</small></div>';
-    jsonp({ fn: 'data', token: TOKEN, q: term || '' }).then(render).catch(function () {
+    var pw = PW;
+    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: term || '' }).then(function (d) {
+      render(d, term || '');
+    }).catch(function () {
       list.innerHTML = '<div class="card">Tidak dapat menghubungi pelayan. Cuba lagi.</div>';
     });
   }
 
   function openFile(id, name) {
-    if (!id) return;
+    if (!id || !PW) return;
     var w = window.open('', '_blank');
     if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Membuka ' + esc(name) + '...</p>');
-    jsonp({ fn: 'file', token: TOKEN, id: id }).then(function (r) {
+    jsonp({ fn: 'file', h: PW.h, n: PW.n, id: id }).then(function (r) {
       if (!r || !r.ok) {
         if (w) w.document.body.textContent = (r && r.error) || 'Fail tidak dapat dibuka.';
         return;
@@ -203,20 +288,29 @@
     goBtn.disabled = true;
     msg('Menyemak...', 'ok');
     sha256hex(v).then(function (h) {
-      return jsonp({ fn: isSetup ? 'setpass' : 'login', h: h, n: v.length });
+      var proof = { h: h, n: v.length };
+      if (isSetup) {
+        return jsonp({ fn: 'setpass', h: h, n: v.length }).then(function (r) {
+          if (!r || !r.ok) return r;
+          PW = proof;
+          return jsonp({ fn: 'data', h: h, n: v.length, q: '' });
+        });
+      }
+      PW = proof;
+      return jsonp({ fn: 'data', h: h, n: v.length, q: '' });
     }).then(function (r) {
       goBtn.disabled = false;
-      if (r && r.ok && r.token) {
-        TOKEN = r.token;
-        localStorage.setItem('rph_token', TOKEN);
+      if (r && r.ok) {
         pass.value = '';
         gm.className = 'msg';
-        showApp();
+        render(r, '');
       } else {
+        PW = null;
         msg((r && r.error) || 'Gagal. Cuba lagi.', 'err');
       }
     }).catch(function () {
       goBtn.disabled = false;
+      PW = null;
       msg('Tidak dapat menghubungi pelayan. Cuba lagi.', 'err');
     });
   });
@@ -225,14 +319,13 @@
   el('search').addEventListener('click', function () { load(q.value); });
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(q.value); });
 
-  if (TOKEN) {
-    showApp();
-  } else {
-    jsonp({ fn: 'status' }).then(function (s) { showGate(!s || !s.setup); }).catch(function () {
-      showGate(false);
-      msg('Tidak dapat menghubungi pelayan.', 'err');
-    });
-  }
+  /* Always ask first: no stored session, no remembered password. */
+  jsonp({ fn: 'status' }).then(function (s) {
+    showGate(!s || !s.setup);
+  }).catch(function () {
+    showGate(false);
+    msg('Tidak dapat menghubungi pelayan.', 'err');
+  });
 })();
 </script>
 </body>
