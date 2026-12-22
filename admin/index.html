@@ -150,7 +150,10 @@
   }
 
   function dateKey(t) {
-    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(String(t || ''));
+    var s = String(t || '').trim();
+    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (iso) return Number(iso[1]) * 10000 + Number(iso[2]) * 100 + Number(iso[3]);
+    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(s);
     if (!m) return 0;
     var full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     var mi = full.indexOf(m[2]);
