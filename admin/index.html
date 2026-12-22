@@ -305,7 +305,7 @@
     html += field('Tingkatan', r.tingkatan);
     html += field('Kelas', [r.kelas, r.namakelas].filter(function (x) { return x; }).join(' \u00b7 '));
     html += field('Subjek', r.subjek);
-    html += field('Tarikh RPH', r.tarikh);
+    html += field('Tarikh RPH', prettyDay(isoOf(r.tarikh) || r.tarikh));
     html += field('Apa yang diajar dalam pelajaran ini', r.diajar, true);
     html += field('Tajuk', r.tajuk);
     html += field('Standard Kandungan / Standard Pembelajaran', r.standard);
@@ -462,7 +462,7 @@
       var g = groups[order[k]];
       g.rows.sort(function (a, b) { return lessonNum(a.pelajaran) - lessonNum(b.pelajaran); });
       html += '<div class="day"><div class="dayhead"><span class="who">' + esc(g.teacher || '(tanpa nama)') + '</span>'
-        + '<span class="when">' + esc(g.tarikh || 'Tiada tarikh') + '</span></div>'
+        + '<span class="when">' + esc(g.tarikh ? prettyDay(isoOf(g.tarikh) || g.tarikh) : 'Tiada tarikh') + '</span></div>'
         + '</div>';
       for (var m = 0; m < g.rows.length; m++) {
         html += rowHtml(g.rows[m], g.rows.length);
