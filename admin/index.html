@@ -14,52 +14,36 @@
   h1 a.home{color:inherit;text-decoration:none;display:inline-block;padding:10px 4px;margin:-10px -4px;line-height:1.15}
   .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
   .card{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:16px;margin:12px 0}
-  .filters{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:12px;margin:12px 0}
-  .filters .row{display:flex;gap:8px;margin-bottom:8px}
-  .filters .row>div{flex:1;min-width:0}
-  .filters label{font-size:12px;font-weight:600;color:#4a5f54;display:block;margin-bottom:4px}
-  select,input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 8px;color:#33443b}
+  input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
   button{padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit;width:100%;margin-top:12px}
   button:disabled{opacity:.55}
-  .day{border:1px solid #dbe4df;border-radius:16px;background:#fbfcfb;padding:12px;margin:16px 0}
-  .dayhead{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:2px 0 4px}
-  .dayhead .who{font-size:16px;font-weight:700}
-  .dayhead .when{font-size:13px;color:var(--muted)}
-  .lesson{background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:10px 0 0}
-  .lessonhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-  .lessonhead .num{font-weight:700;font-size:14px;color:var(--green)}
   .msg{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;display:none}
   .msg.err{display:block;background:#fdecea;color:#a12b1f}
   .msg.ok{display:block;background:#e8f5ee;color:#15603d}
-  .pills{margin-top:6px}
-  .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
-  .pill.wait{background:#fdf1dc;color:#8a5a10}
-  .pill.ok{background:#e3f3e9;color:#15603d}
-  .approve{width:auto;margin:10px 8px 0 0;padding:12px 16px;font-size:14px}
-  .reject{width:auto;margin:10px 0 0;padding:12px 16px;font-size:14px;background:#fff;color:#a12b1f;border:1.5px solid #e0b4ae}
-  .pill.no{background:#fdecea;color:#a12b1f}
-  .acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-  .rowitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:8px 0 0;font-family:inherit;color:var(--ink)}
+  .sechead{font-size:15px;margin:18px 0 2px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .seccount{font-size:12px;font-weight:700;background:#eef3f0;color:#3d5247;border-radius:999px;padding:2px 9px}
+  .empty{font-size:13px;color:#8a978f;margin:8px 0 0}
+  .rowitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:10px 0 0;font-family:inherit;color:var(--ink)}
   .rowitem .body{flex:1;min-width:0}
   .rowitem .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}
-  .rowitem .per{font-weight:700;font-size:14px;color:var(--green)}
   .rowitem .who2{font-weight:700;font-size:15px;color:var(--ink)}
+  .rowitem .meta{font-size:12px;color:var(--muted)}
+  .rowitem .one{font-size:13px;color:#3d5247;line-height:1.35;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .rowitem .daytag{display:block;font-size:12px;color:#8a978f;margin-top:4px}
+  .rowitem .chev{font-size:18px;color:#9aa8a0;align-self:center}
   .state{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
   .state.wait{background:#fdf1dc;color:#8a5a10}
   .state.ok{background:#e3f3e9;color:#15603d}
   .state.no{background:#fdecea;color:#a12b1f}
-  .rowitem .meta{font-size:12px;color:var(--muted)}
-  .rowitem .subj{font-size:13px;font-weight:600;color:#33443b}
-  .rowitem .one{font-size:13px;color:#3d5247;line-height:1.35;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .rowitem .chev{font-size:18px;color:#9aa8a0;align-self:center}
+  .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
+  .lessonhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .lessonhead .num{font-weight:700;font-size:14px;color:var(--green)}
+  .approve{width:auto;margin:10px 8px 0 0;padding:12px 16px;font-size:14px}
+  .reject{width:auto;margin:10px 0 0;padding:12px 16px;font-size:14px;background:#fff;color:#a12b1f;border:1.5px solid #e0b4ae}
+  .acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
   .backbar{margin-bottom:8px}
   .backbar button{width:auto;margin:0;padding:10px 14px;font-size:14px;background:#33443b}
-  .count{font-size:13px;color:var(--muted);margin:8px 0 0}
-  .daybar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-  .daybar select{flex:1}
-  .daybar button{width:auto;margin:0;padding:11px 12px;font-size:13px;background:#33443b;white-space:nowrap}
-  .todaybtn{width:auto;margin:0;padding:9px 12px;font-size:13px;background:#33443b}
   .f{margin:10px 0 0}
   .f .k{font-size:12px;font-weight:700;color:#4a5f54;margin-bottom:2px}
   .f .v{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
@@ -83,48 +67,6 @@
   </div>
 
   <div id="app" style="display:none">
-    <div class="filters">
-      <label>Hari</label>
-      <div class="daybar">
-        <button id="prevDay" type="button">&lsaquo; Sebelum</button>
-        <select id="fTarikh"></select>
-        <button id="nextDay" type="button">Seterusnya &rsaquo;</button>
-      </div>
-      <button id="today" type="button" class="todaybtn">Hari ini</button>
-      <div class="row" style="margin-top:10px">
-        <div>
-          <label for="fTingkatan">Tingkatan</label>
-          <select id="fTingkatan"><option value="">Semua</option></select>
-        </div>
-        <div>
-          <label for="fKelas">Kelas</label>
-          <select id="fKelas"><option value="">Semua</option></select>
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="fGuru">Guru</label>
-          <select id="fGuru"><option value="">Semua guru</option></select>
-        </div>
-        <div>
-          <label for="fStatus">Status</label>
-          <select id="fStatus">
-            <option value="">Semua status</option>
-            <option value="menunggu">Menunggu</option>
-            <option value="diluluskan">Diluluskan</option>
-            <option value="ditolak">Ditolak</option>
-          </select>
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="q">Carian</label>
-          <input id="q" type="text" placeholder="Nama, tajuk, apa yang diajar...">
-        </div>
-      </div>
-      <button id="search" type="button" style="margin-top:4px">Cari</button>
-      <p class="count" id="count"></p>
-    </div>
     <div id="list"></div>
   </div>
 
@@ -138,7 +80,6 @@
      is asked again on every visit, and the server checks it on every request. */
   var PW = null;
   var isSetup = false;
-  var lastTerm = '';
   var DATA = [];
 
   var gate = document.getElementById('gate');
@@ -149,7 +90,6 @@
   var lab = document.getElementById('lab');
   var sub = document.getElementById('sub');
   var list = document.getElementById('list');
-  var q = document.getElementById('q');
 
   function el(id) { return document.getElementById(id); }
 
@@ -195,6 +135,30 @@
     });
   }
 
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function isoOf(t) {
+    var s = String(t || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(s);
+    if (!m) return '';
+    var full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var mi = full.indexOf(m[2]);
+    if (mi < 0) {
+      for (var i = 0; i < full.length; i++) {
+        if (full[i].slice(0, 3) === m[2].slice(0, 3)) { mi = i; break; }
+      }
+    }
+    if (mi < 0) return '';
+    return m[3] + '-' + ('0' + (mi + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  }
+
+  function prettyDay(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return iso || '';
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+  }
+
   function showGate(setup) {
     isSetup = !!setup;
     PW = null;
@@ -218,52 +182,6 @@
     return m ? Number(m[1]) : 99;
   }
 
-  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-  function isoOf(t) {
-    var s = String(t || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(s);
-    if (!m) return '';
-    var full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    var mi = full.indexOf(m[2]);
-    if (mi < 0) {
-      for (var i = 0; i < full.length; i++) {
-        if (full[i].slice(0, 3) === m[2].slice(0, 3)) { mi = i; break; }
-      }
-    }
-    if (mi < 0) return '';
-    return m[3] + '-' + ('0' + (mi + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2);
-  }
-
-  function todayIso() {
-    var d = new Date(Date.now() + 8 * 3600000);
-    return d.toISOString().slice(0, 10);
-  }
-
-  function prettyDay(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-    if (!m) return iso || '';
-    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
-  }
-
-  function dateKey(t) {
-    var s = String(t || '').trim();
-    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-    if (iso) return Number(iso[1]) * 10000 + Number(iso[2]) * 100 + Number(iso[3]);
-    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(s);
-    if (!m) return 0;
-    var full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    var mi = full.indexOf(m[2]);
-    if (mi < 0) {
-      for (var i = 0; i < full.length; i++) {
-        if (full[i].slice(0, 3) === m[2].slice(0, 3)) { mi = i; break; }
-      }
-    }
-    if (mi < 0) return 0;
-    return Number(m[3]) * 10000 + (mi + 1) * 100 + Number(m[1]);
-  }
-
   function field(k, v, key) {
     v = String(v == null ? '' : v).trim();
     if (!v) return '';
@@ -285,7 +203,7 @@
     var where = r.namakelas ? r.namakelas : [r.tingkatan, r.kelas].filter(function (x) { return x; }).join(' \u00b7 ');
     var meta = [r.pelajaran, where, r.subjek, r.masa].filter(function (x) { return x; }).join(' \u00b7 ');
     var day = prettyDay(isoOf(r.tarikh) || r.tarikh);
-    var html = '<button type="button" class="rowitem" data-open="' + esc(r.id) + '">'
+    return '<button type="button" class="rowitem" data-open="' + esc(r.id) + '">'
       + '<span class="body">'
       + '<span class="top"><span class="who2">' + esc(r.teacher || '(tanpa nama)') + '</span>'
       + '<span class="state ' + st.cls + '">' + st.label + '</span></span>'
@@ -293,7 +211,6 @@
       + '<span class="one">' + esc(oneLine(r.diajar)) + '</span>'
       + (day ? '<span class="daytag">' + esc(day) + '</span>' : '')
       + '</span><span class="chev">\u203a</span></button>';
-    return html;
   }
 
   function detailHtml(r) {
@@ -355,105 +272,24 @@
     window.scrollTo(0, 0);
   }
 
-  function fillFilter(id, values, allLabel) {
-    var sel = el(id);
-    var keep = sel.value;
-    var html = '<option value="">' + allLabel + '</option>';
-    var seen = {};
-    for (var i = 0; i < values.length; i++) {
-      var v = String(values[i] || '').trim();
-      if (!v || seen[v]) continue;
-      seen[v] = 1;
-      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
-    }
-    sel.innerHTML = html;
-    if (keep && seen[keep]) sel.value = keep;
-  }
-
-  function sortDatesDesc(a, b) { return dateKey(b) - dateKey(a); }
-
-  function buildFilters(rows) {
-    var dates = [], forms = [], classes = [], teachers = [];
-    for (var i = 0; i < rows.length; i++) {
-      var iso = isoOf(rows[i].tarikh);
-      if (iso) dates.push(iso);
-      forms.push(rows[i].tingkatan);
-      classes.push(rows[i].kelas);
-      teachers.push(rows[i].teacher);
-    }
-    var uniq = {};
-    var days = [];
-    for (var d = 0; d < dates.length; d++) {
-      if (!uniq[dates[d]]) { uniq[dates[d]] = 1; days.push(dates[d]); }
-    }
-    days.sort();
-    var sel = el('fTarikh');
-    var keep = sel.value;
-    var html = '';
-    for (var k = 0; k < days.length; k++) {
-      html += '<option value="' + esc(days[k]) + '">' + esc(prettyDay(days[k])) + '</option>';
-    }
-    sel.innerHTML = html;
-    if (keep && uniq[keep]) sel.value = keep;
-    else if (uniq[todayIso()]) sel.value = todayIso();
-    else if (days.length) sel.value = days[days.length - 1];
-
-    forms.sort();
-    classes.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); });
-    teachers.sort(function (a, b) { return String(a).localeCompare(String(b)); });
-    fillFilter('fTingkatan', forms, 'Semua tingkatan');
-    fillFilter('fKelas', classes, 'Semua kelas');
-    fillFilter('fGuru', teachers, 'Semua guru');
-  }
-
-  function stepDay(dir) {
-    var sel = el('fTarikh');
-    var i = sel.selectedIndex;
-    if (i < 0) return;
-    var j = i + dir;
-    if (j < 0 || j >= sel.options.length) return;
-    sel.selectedIndex = j;
-    render();
+  function sectionHtml(title, rows, emptyText) {
+    var html = '<h2 class="sechead">' + title + ' <span class="seccount">' + rows.length + '</span></h2>';
+    if (!rows.length) return html + '<p class="empty">' + emptyText + '</p>';
+    for (var i = 0; i < rows.length; i++) html += rowHtml(rows[i]);
+    return html;
   }
 
   function render() {
-    var day = el('fTarikh').value, fF = el('fTingkatan').value, fK = el('fKelas').value;
-    var fG = el('fGuru').value, fS = el('fStatus').value;
-    var rows = [];
-    var waiting = 0;
-    var forDay = 0;
+    var wait = [], ok = [], no = [];
     for (var i = 0; i < DATA.length; i++) {
-      var r = DATA[i];
-      if (r.status === 'menunggu' || !r.status) waiting++;
-      if (isoOf(r.tarikh) === day) forDay++;
-      if (day && isoOf(r.tarikh) !== day) continue;
-      if (fF && String(r.tingkatan) !== fF) continue;
-      if (fK && String(r.kelas) !== fK) continue;
-      if (fG && String(r.teacher) !== fG) continue;
-      if (fS && String(r.status) !== fS) continue;
-      rows.push(r);
+      var st = DATA[i].status;
+      if (st === 'diluluskan') ok.push(DATA[i]);
+      else if (st === 'ditolak') no.push(DATA[i]);
+      else wait.push(DATA[i]);
     }
-
-    el('count').textContent = (day ? prettyDay(day) : 'Semua hari') + ': ' + forDay + ' hantaran, '
-      + rows.length + ' dipaparkan. Jumlah keseluruhan ' + DATA.length + ', ' + waiting + ' masih menunggu.';
-
-    if (!rows.length) {
-      list.innerHTML = '<div class="card">' + (DATA.length ? 'Tiada RPH untuk hari atau penapis ini.' : 'Tiada hantaran lagi.') + '</div>';
-      return;
-    }
-
-    rows.sort(function (a, b) {
-      var d = String(a.teacher || '').toLowerCase().localeCompare(String(b.teacher || '').toLowerCase());
-      if (d) return d;
-      return lessonNum(a.pelajaran) - lessonNum(b.pelajaran);
-    });
-
-    var html = '';
-    for (var k = 0; k < rows.length; k++) {
-      html += rowHtml(rows[k]);
-    }
-    list.innerHTML = html;
-
+    list.innerHTML = sectionHtml('Menunggu', wait, 'Tiada RPH yang menunggu.')
+      + sectionHtml('Diluluskan', ok, 'Belum ada RPH yang diluluskan.')
+      + sectionHtml('Ditolak', no, 'Belum ada RPH yang ditolak.');
     var rowsBtns = list.querySelectorAll('button[data-open]');
     for (var n = 0; n < rowsBtns.length; n++) {
       rowsBtns[n].addEventListener('click', function () {
@@ -462,22 +298,24 @@
     }
   }
 
-  function load(term) {
+  function setData(rows, total) {
+    DATA = rows || [];
+    sub.textContent = 'Semua RPH yang dihantar guru, yang terbaru di atas.';
+    showApp();
+    render();
+  }
+
+  function load() {
     if (!PW) { showGate(isSetup); return; }
-    lastTerm = term || '';
     list.innerHTML = '<div class="card"><small>Memuatkan...</small></div>';
     var pw = PW;
-    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: lastTerm }).then(function (d) {
+    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: '' }).then(function (d) {
       if (!d || !d.ok) {
         showGate(!!(d && d.setup));
         if (d && d.error) msg(d.error, 'err');
         return;
       }
-      showApp();
-      DATA = d.rows || [];
-      sub.textContent = d.total + ' hantaran. Menunjukkan ' + DATA.length + ' terkini.';
-      buildFilters(DATA);
-      render();
+      setData(d.rows, d.total);
     }).catch(function () {
       list.innerHTML = '<div class="card">Tidak dapat menghubungi pelayan. Cuba lagi.</div>';
     });
@@ -490,7 +328,7 @@
     btn.textContent = kind === 'reject' ? 'Menolak...' : 'Mengesahkan...';
     jsonp({ fn: kind, h: PW.h, n: PW.n, id: id }).then(function (r) {
       if (r && r.ok) {
-        load(lastTerm);
+        load();
       } else {
         btn.disabled = false;
         btn.textContent = kind === 'reject' ? 'Tolak' : 'Luluskan';
@@ -540,11 +378,7 @@
       if (r && r.ok) {
         pass.value = '';
         gm.className = 'msg';
-        showApp();
-        DATA = r.rows || [];
-        sub.textContent = r.total + ' hantaran. Menunjukkan ' + DATA.length + ' terkini.';
-        buildFilters(DATA);
-        render();
+        setData(r.rows, r.total);
       } else {
         PW = null;
         msg((r && r.error) || 'Gagal. Cuba lagi.', 'err');
@@ -557,20 +391,6 @@
   });
 
   pass.addEventListener('keydown', function (e) { if (e.key === 'Enter') goBtn.click(); });
-  el('search').addEventListener('click', function () { load(q.value); });
-  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(q.value); });
-  ['fTarikh', 'fTingkatan', 'fKelas', 'fGuru', 'fStatus'].forEach(function (id) {
-    el(id).addEventListener('change', render);
-  });
-  el('prevDay').addEventListener('click', function () { stepDay(-1); });
-  el('nextDay').addEventListener('click', function () { stepDay(1); });
-  el('today').addEventListener('click', function () {
-    var sel = el('fTarikh');
-    for (var i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === todayIso()) { sel.selectedIndex = i; break; }
-    }
-    render();
-  });
 
   /* Always ask first: no stored session, no remembered password. */
   jsonp({ fn: 'status' }).then(function (s) {
