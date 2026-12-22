@@ -57,7 +57,7 @@
 
 <script>
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbwKIB-CSoHGWHrq4WjYKD78eOFsftqbCheq2iHP4lPfqEkyRlcdds_Qwj9tnGX6c3x7WA/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbxdoeq8tC_AtVc0kY6M8bFt3Y2SqLV63p_SO-I4MiMzZvchfznMw8-RcaMrtet1xs9n1g/exec';
   var TOKEN = localStorage.getItem('rph_token') || '';
   var isSetup = false;
 
@@ -119,8 +119,8 @@
     isSetup = !!setup;
     gate.style.display = 'block';
     app.style.display = 'none';
-    lab.textContent = isSetup ? 'Tetapkan kata laluan pentadbir (kali pertama)' : 'Kata laluan pentadbir';
-    goBtn.textContent = isSetup ? 'Tetapkan' : 'Masuk';
+    lab.textContent = isSetup ? 'Set the admin password (first time), at least 8 characters' : 'Admin password';
+    goBtn.textContent = isSetup ? 'Set password' : 'Sign in';
     pass.value = '';
     pass.focus();
   }
@@ -194,11 +194,12 @@
 
   goBtn.addEventListener('click', function () {
     var v = pass.value;
-    if (!v) { msg('Sila isi kata laluan.', 'err'); return; }
+    if (!v) { msg('Please enter your password.', 'err'); return; }
+    if (v.length < 8) { msg('Password must be at least 8 characters.', 'err'); return; }
     goBtn.disabled = true;
     msg('Menyemak...', 'ok');
     sha256hex(v).then(function (h) {
-      return jsonp({ fn: isSetup ? 'setpass' : 'login', h: h });
+      return jsonp({ fn: isSetup ? 'setpass' : 'login', h: h, n: v.length });
     }).then(function (r) {
       goBtn.disabled = false;
       if (r && r.ok && r.token) {
