@@ -136,7 +136,11 @@
       list.innerHTML = '<div class="card">Sesi tamat. Sila masuk semula.</div>';
       TOKEN = '';
       localStorage.removeItem('rph_token');
-      showGate(false);
+      jsonp({ fn: 'status' }).then(function (st) {
+        showGate(!st || !st.setup);
+      }).catch(function () {
+        showGate(false);
+      });
       return;
     }
     sub.textContent = data.total + ' hantaran. Menunjukkan ' + data.rows.length + ' terkini.';
