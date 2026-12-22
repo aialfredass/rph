@@ -32,6 +32,13 @@
   .msg.ok{display:block;background:#e8f5ee;color:#15603d}
   .pills{margin-top:6px}
   .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
+  .pill.wait{background:#fdf1dc;color:#8a5a10}
+  .pill.ok{background:#e3f3e9;color:#15603d}
+  .approve{width:auto;margin:10px 0 0;padding:10px 16px;font-size:14px}
+  .waiting{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+  .waiting .count{font-size:13px;color:var(--muted)}
+  .waiting button{width:auto;margin:0;padding:9px 12px;font-size:13px;background:#33443b}
+  .waiting button.on{background:var(--green)}
   .f{margin:10px 0 0}
   .f .k{font-size:12px;font-weight:700;color:#4a5f54;margin-bottom:2px}
   .f .v{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
@@ -59,6 +66,10 @@
       <input id="q" type="text" placeholder="Cari nama, tingkatan, tajuk, apa yang diajar...">
       <button id="search" type="button">Cari</button>
     </div>
+    <div class="waiting">
+      <span class="count" id="count"></span>
+      <button id="filter" type="button">Tunjuk yang menunggu sahaja</button>
+    </div>
     <div id="list"></div>
   </div>
 
@@ -72,6 +83,8 @@
      is asked again on every visit, and the server checks it on every request. */
   var PW = null;
   var isSetup = false;
+  var onlyWaiting = false;
+  var lastTerm = '';
 
   var gate = document.getElementById('gate');
   var app = document.getElementById('app');
@@ -179,6 +192,8 @@
       + (r.tingkatan ? '<span class="pill">' + esc(r.tingkatan) + '</span>' : '')
       + (r.kelas ? '<span class="pill">' + esc(r.kelas) + '</span>' : '')
       + (r.subjek ? '<span class="pill">' + esc(r.subjek) + '</span>' : '')
+      + '<span class="pill ' + (r.status === 'diluluskan' ? 'ok' : 'wait') + '">'
+      + (r.status === 'diluluskan' ? 'Diluluskan' : 'Menunggu') + '</span>'
       + '</div>';
     html += field('Apa yang diajar dalam pelajaran ini', r.diajar, true);
     html += field('Tajuk', r.tajuk);
@@ -192,6 +207,11 @@
     if (r.fileName) {
       html += '<div class="f"><div class="k">Fail</div><div class="v"><a href="#" data-file="' + esc(r.fileId) + '" data-name="' + esc(r.fileName) + '">Buka fail: ' + esc(r.fileName) + '</a></div></div>';
     }
+    if (r.status !== 'diluluskan') {
+      html += '<button type="button" class="approve" data-approve="' + esc(r.id) + '">Luluskan RPH ini</button>';
+    } else if (r.approvedAt) {
+      html += '<div class="f"><div class="k">Disahkan</div><div class="v">' + esc(r.approvedAt) + '</div></div>';
+    }
     html += '<p><small>Diterima ' + esc(r.when) + ' &middot; ID ' + esc(r.id) + '</small></p></div>';
     return html;
   }
@@ -203,16 +223,29 @@
       return;
     }
     showApp();
+    lastTerm = term || '';
+    var waitingCount = 0;
+    for (var w = 0; w < data.rows.length; w++) {
+      if (data.rows[w].status !== 'diluluskan') waitingCount++;
+    }
     sub.textContent = data.total + ' hantaran. Menunjukkan ' + data.rows.length + ' terkini.';
-    if (!data.rows.length) {
-      list.innerHTML = '<div class="card">' + (term ? 'Tiada hasil untuk carian itu.' : 'Tiada hantaran lagi.') + '</div>';
+    el('count').textContent = waitingCount + ' daripada ' + data.rows.length + ' masih menunggu pengesahan.';
+    el('filter').className = onlyWaiting ? 'on' : '';
+
+    var shown = [];
+    for (var v = 0; v < data.rows.length; v++) {
+      if (onlyWaiting && data.rows[v].status === 'diluluskan') continue;
+      shown.push(data.rows[v]);
+    }
+    if (!shown.length) {
+      list.innerHTML = '<div class="card">' + (term ? 'Tiada hasil untuk carian itu.' : (onlyWaiting ? 'Tiada RPH yang menunggu. Semua sudah diluluskan.' : 'Tiada hantaran lagi.')) + '</div>';
       return;
     }
 
     var groups = {};
     var order = [];
-    for (var i = 0; i < data.rows.length; i++) {
-      var r = data.rows[i];
+    for (var i = 0; i < shown.length; i++) {
+      var r = shown[i];
       var key = String(r.teacher || '').toLowerCase() + '|' + String(r.tarikh || '');
       if (!groups[key]) {
         groups[key] = { teacher: r.teacher, tarikh: r.tarikh, school: r.school, rows: [] };
@@ -256,6 +289,12 @@
         openFile(this.getAttribute('data-file'), this.getAttribute('data-name'));
       });
     }
+    var aps = list.querySelectorAll('button[data-approve]');
+    for (var m = 0; m < aps.length; m++) {
+      aps[m].addEventListener('click', function () {
+        approve(this.getAttribute('data-approve'), this);
+      });
+    }
   }
 
   function load(term) {
@@ -266,6 +305,25 @@
       render(d, term || '');
     }).catch(function () {
       list.innerHTML = '<div class="card">Tidak dapat menghubungi pelayan. Cuba lagi.</div>';
+    });
+  }
+
+  function approve(id, btn) {
+    if (!id || !PW) return;
+    btn.disabled = true;
+    btn.textContent = 'Mengesahkan...';
+    jsonp({ fn: 'approve', h: PW.h, n: PW.n, id: id }).then(function (r) {
+      if (r && r.ok) {
+        load(lastTerm);
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Luluskan RPH ini';
+        list.insertAdjacentHTML('afterbegin', '<div class="card">' + esc((r && r.error) || 'Tidak berjaya. Cuba lagi.') + '</div>');
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Luluskan RPH ini';
+      list.insertAdjacentHTML('afterbegin', '<div class="card">Tidak dapat menghubungi pelayan.</div>');
     });
   }
 
@@ -320,6 +378,10 @@
 
   pass.addEventListener('keydown', function (e) { if (e.key === 'Enter') goBtn.click(); });
   el('search').addEventListener('click', function () { load(q.value); });
+  el('filter').addEventListener('click', function () {
+    onlyWaiting = !onlyWaiting;
+    load(lastTerm);
+  });
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(q.value); });
 
   /* Always ask first: no stored session, no remembered password. */
