@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPH 后台</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--green:#1d7a4f;--ink:#17211c;--muted:#5a6b62;--line:#cfd8d2;--bg:#f4f6f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+  main{max-width:680px;margin:0 auto;padding:18px 16px 48px}
+  h1{font-size:21px;margin:6px 0 6px}
+  .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
+  .card{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:16px;margin:12px 0}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 8px;color:#33443b}
+  input[type=password],input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+  button{padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit;width:100%;margin-top:12px}
+  button:disabled{opacity:.55}
+  .bar{display:flex;gap:8px;margin:12px 0}
+  .bar input{flex:1}
+  .bar button{width:auto;margin:0;padding:12px 16px;font-size:14px;background:#33443b}
+  .msg{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;display:none}
+  .msg.err{display:block;background:#fdecea;color:#a12b1f}
+  .msg.ok{display:block;background:#e8f5ee;color:#15603d}
+  .who{font-weight:700}
+  .pills{margin-top:6px}
+  .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
+  .txt{white-space:pre-wrap;font-size:14px;line-height:1.45;max-height:280px;overflow:auto;margin:10px 0 0;background:#fafbfa;border-radius:8px;padding:10px}
+  a{color:var(--green)}
+  small{color:#6b7d73}
+  footer{margin-top:18px;font-size:12px;color:#7d8b83;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>RPH 后台</h1>
+  <p class="sub" id="sub">Semua RPH yang dihantar guru.</p>
+
+  <div id="gate" class="card" style="display:none">
+    <label id="lab" for="pass">Kata laluan pentadbir</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button id="go" type="button">Masuk</button>
+    <div class="msg" id="gm"></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="bar">
+      <input id="q" type="text" placeholder="Cari nama, kelas, teks...">
+      <button id="search" type="button">Cari</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <footer>Halaman pentadbir. Jangan kongsi pautan ini.</footer>
+</main>
+
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzoQA0sUA9EtjykJo6XDgS76eaz4NwLisZU5Y3qtMoYxIxZpocuxrZ8WXwIjNlbovVKHQ/exec';
+  var TOKEN = localStorage.getItem('rph_token') || '';
+  var isSetup = false;
+
+  var gate = document.getElementById('gate');
+  var app = document.getElementById('app');
+  var pass = document.getElementById('pass');
+  var goBtn = document.getElementById('go');
+  var gm = document.getElementById('gm');
+  var lab = document.getElementById('lab');
+  var sub = document.getElementById('sub');
+  var list = document.getElementById('list');
+  var q = document.getElementById('q');
+
+  function el(id) { return document.getElementById(id); }
+
+  function msg(text, kind) {
+    gm.textContent = text;
+    gm.className = 'msg ' + (kind || 'ok');
+  }
+
+  function esc(s) {
+    s = String(s == null ? '' : s);
+    var dq = String.fromCharCode(34);
+    return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split(dq).join('&quot;');
+  }
+
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      var cb = 'rphcb' + Math.random().toString(36).slice(2);
+      var script = document.createElement('script');
+      var timer = setTimeout(function () { done(); reject(new Error('timeout')); }, 25000);
+      function done() {
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cb] = function (data) { done(); resolve(data); };
+      script.onerror = function () { done(); reject(new Error('network')); };
+      var qs = Object.keys(params).map(function (k) {
+        return k + '=' + encodeURIComponent(params[k] == null ? '' : params[k]);
+      }).join('&');
+      script.src = API + '?page=api&callback=' + cb + '&' + qs;
+      document.body.appendChild(script);
+    });
+  }
+
+  function sha256hex(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('rph-admin|' + text)).then(function (buf) {
+      var bytes = new Uint8Array(buf);
+      var out = '';
+      for (var i = 0; i < bytes.length; i++) {
+        out += ('0' + bytes[i].toString(16)).slice(-2);
+      }
+      return out;
+    });
+  }
+
+  function showGate(setup) {
+    isSetup = !!setup;
+    gate.style.display = 'block';
+    app.style.display = 'none';
+    lab.textContent = isSetup ? 'Tetapkan kata laluan pentadbir (kali pertama)' : 'Kata laluan pentadbir';
+    goBtn.textContent = isSetup ? 'Tetapkan' : 'Masuk';
+    pass.value = '';
+    pass.focus();
+  }
+
+  function showApp() {
+    gate.style.display = 'none';
+    app.style.display = 'block';
+    load('');
+  }
+
+  function render(data) {
+    if (!data || !data.ok) {
+      list.innerHTML = '<div class="card">Sesi tamat. Sila masuk semula.</div>';
+      TOKEN = '';
+      localStorage.removeItem('rph_token');
+      showGate(false);
+      return;
+    }
+    sub.textContent = data.total + ' hantaran. Menunjukkan ' + data.rows.length + ' terkini.';
+    if (!data.rows.length) {
+      list.innerHTML = '<div class="card">Tiada hantaran lagi.</div>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < data.rows.length; i++) {
+      var r = data.rows[i];
+      html += '<div class="card"><span class="who">' + esc(r.teacher) + '</span>'
+        + (r.school ? ' &middot; ' + esc(r.school) : '')
+        + '<div class="pills">'
+        + '<span class="pill">' + esc(r.kelas || 'Tiada kelas') + '</span>'
+        + '<span class="pill">' + esc(r.tarikh || 'Tiada tarikh') + '</span>'
+        + '<span class="pill">' + esc(r.when) + '</span>'
+        + '</div>';
+      if (r.text) html += '<div class="txt">' + esc(r.text) + '</div>';
+      if (r.fileName) {
+        html += '<p><a href="#" data-file="' + esc(r.fileId) + '" data-name="' + esc(r.fileName) + '">Buka fail: ' + esc(r.fileName) + '</a></p>';
+      }
+      html += '<p><small>ID ' + esc(r.id) + '</small></p></div>';
+    }
+    list.innerHTML = html;
+    var links = list.querySelectorAll('a[data-file]');
+    for (var j = 0; j < links.length; j++) {
+      links[j].addEventListener('click', function (ev) {
+        ev.preventDefault();
+        openFile(this.getAttribute('data-file'), this.getAttribute('data-name'));
+      });
+    }
+  }
+
+  function load(term) {
+    list.innerHTML = '<div class="card"><small>Memuatkan...</small></div>';
+    jsonp({ fn: 'data', token: TOKEN, q: term || '' }).then(render).catch(function () {
+      list.innerHTML = '<div class="card">Tidak dapat menghubungi pelayan. Cuba lagi.</div>';
+    });
+  }
+
+  function openFile(id, name) {
+    if (!id) return;
+    var w = window.open('', '_blank');
+    if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Membuka ' + esc(name) + '...</p>');
+    jsonp({ fn: 'file', token: TOKEN, id: id }).then(function (r) {
+      if (!r || !r.ok) {
+        if (w) w.document.body.textContent = (r && r.error) || 'Fail tidak dapat dibuka.';
+        return;
+      }
+      if (w) w.location = r.url; else location.href = r.url;
+    }).catch(function () {
+      if (w) w.document.body.textContent = 'Tidak dapat menghubungi pelayan.';
+    });
+  }
+
+  goBtn.addEventListener('click', function () {
+    var v = pass.value;
+    if (!v) { msg('Sila isi kata laluan.', 'err'); return; }
+    goBtn.disabled = true;
+    msg('Menyemak...', 'ok');
+    sha256hex(v).then(function (h) {
+      return jsonp({ fn: isSetup ? 'setpass' : 'login', h: h });
+    }).then(function (r) {
+      goBtn.disabled = false;
+      if (r && r.ok && r.token) {
+        TOKEN = r.token;
+        localStorage.setItem('rph_token', TOKEN);
+        pass.value = '';
+        gm.className = 'msg';
+        showApp();
+      } else {
+        msg((r && r.error) || 'Gagal. Cuba lagi.', 'err');
+      }
+    }).catch(function () {
+      goBtn.disabled = false;
+      msg('Tidak dapat menghubungi pelayan. Cuba lagi.', 'err');
+    });
+  });
+
+  pass.addEventListener('keydown', function (e) { if (e.key === 'Enter') goBtn.click(); });
+  el('search').addEventListener('click', function () { load(q.value); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(q.value); });
+
+  if (TOKEN) {
+    showApp();
+  } else {
+    jsonp({ fn: 'status' }).then(function (s) { showGate(!s || !s.setup); }).catch(function () {
+      showGate(false);
+      msg('Tidak dapat menghubungi pelayan.', 'err');
+    });
+  }
+})();
+</script>
+</body>
+</html>
