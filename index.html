@@ -21,6 +21,7 @@
   textarea{min-height:150px;resize:vertical;line-height:1.45}
   .row{display:flex;gap:10px}
   .row>div{flex:1;min-width:0}
+  @media (max-width:480px){.row{display:block}}
   button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit}
   button:disabled{opacity:.55}
   .hint{font-size:12px;color:#6b7d73;margin-top:8px;line-height:1.4}
@@ -52,7 +53,7 @@
       <div class="row">
         <div>
           <label for="kelas">Kelas / Subjek</label>
-          <input type="text" id="kelas" name="kelas" placeholder="cth. 3 Amanah / Sejarah">
+          <input type="text" id="kelas" name="kelas" placeholder="cth. 3 Amanah">
         </div>
         <div>
           <label for="tarikh">Tarikh RPH</label>
@@ -62,7 +63,7 @@
     </div>
 
     <div class="card">
-      <label for="text">RPH — taip di sini</label>
+      <label for="text">RPH (taip di sini)</label>
       <textarea id="text" name="text" placeholder="Mata pelajaran, kelas, tarikh, objektif, aktiviti, penilaian..."></textarea>
 
       <label for="file">Atau muat naik fail</label>
