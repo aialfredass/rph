@@ -45,7 +45,7 @@
 <main>
   <header>
     <h1><a class="home" href="./">Hantar RPH</a></h1>
-    <p class="sub">Satu hantaran untuk satu pelajaran (satu waktu, 30 minit). Isi butiran di bawah, atau muat naik fail jika RPH anda sudah siap. Tiada akaun diperlukan.</p>
+    <p class="sub">Satu hantaran untuk satu pelajaran. Pilih waktu dan berapa lama pelajaran itu berjalan. Isi butiran di bawah, atau muat naik fail jika RPH anda sudah siap. Tiada akaun diperlukan.</p>
   </header>
 
   <form id="f" novalidate>
@@ -93,7 +93,6 @@
     </div>
 
     <div class="card">
-      <h2>Pelajaran</h2>
       <label for="pelajaran">Pelajaran</label>
       <select id="pelajaran" name="pelajaran">
         <option value="Pelajaran 1">Pelajaran 1</option>
@@ -111,7 +110,11 @@
       </select>
 
       <label for="masa">Masa</label>
-      <div class="fixed" id="masa"><span id="masalab">Pelajaran 1</span><b id="masaval">30 minit &middot; minit 1-30</b></div>
+      <select id="masa" name="masa">
+        <option value="30 minit">30 minit</option>
+        <option value="60 minit">60 minit</option>
+        <option value="90 minit">90 minit</option>
+      </select>
 
       <label for="diajar">Apa yang diajar dalam pelajaran ini <span class="req">*</span></label>
       <textarea id="diajar" name="diajar" placeholder="cth. Punca dan kesan Zaman Air Batu di Asia Tenggara"></textarea>
@@ -183,10 +186,7 @@
   function val(id) { return document.getElementById(id).value.trim(); }
 
   var kelasSel = document.getElementById('kelas');
-  var tingSel = document.getElementById('tingkatan');
   var pelSel = document.getElementById('pelajaran');
-  var masaLab = document.getElementById('masalab');
-  var masaVal = document.getElementById('masaval');
 
   function fillKelas() {
     var keep = kelasSel.value;
@@ -200,17 +200,7 @@
     if (keep) kelasSel.value = keep;
   }
 
-  function masaText() {
-    var n = Number((/Pelajaran\s*(\d+)/.exec(pelSel.value) || [0, 1])[1]);
-    var from = (n - 1) * 30 + 1;
-    var to = n * 30;
-    masaLab.textContent = 'Pelajaran ' + n + ' (30 minit)';
-    masaVal.textContent = 'minit ' + from + '-' + to;
-  }
-
   fillKelas();
-  masaText();
-  pelSel.addEventListener('change', masaText);
 
   function show(text, kind) {
     msg.textContent = text;
@@ -284,7 +274,7 @@
       teacher: teacher,
       diajar: diajar,
       pelajaran: pelSel.value,
-      masa: masaVal.textContent,
+      masa: val('masa'),
       website: val('website')
     };
     FIELDS.forEach(function (k) { payload[k] = val(k); });
