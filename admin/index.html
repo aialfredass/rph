@@ -36,6 +36,16 @@
   .pill.wait{background:#fdf1dc;color:#8a5a10}
   .pill.ok{background:#e3f3e9;color:#15603d}
   .approve{width:auto;margin:10px 0 0;padding:11px 16px;font-size:14px}
+  .rowitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:8px 0 0;font-family:inherit;color:var(--ink)}
+  .rowitem .body{flex:1;min-width:0}
+  .rowitem .top{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:4px}
+  .rowitem .per{font-weight:700;font-size:14px;color:var(--green)}
+  .rowitem .meta{font-size:12px;color:var(--muted)}
+  .rowitem .subj{font-size:13px;font-weight:600;color:#33443b}
+  .rowitem .one{font-size:13px;color:#3d5247;line-height:1.35;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .rowitem .chev{font-size:18px;color:#9aa8a0;align-self:center}
+  .backbar{margin-bottom:8px}
+  .backbar button{width:auto;margin:0;padding:10px 14px;font-size:14px;background:#33443b}
   .count{font-size:13px;color:var(--muted);margin:8px 0 0}
   .daybar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
   .daybar select{flex:1}
@@ -250,17 +260,37 @@
     return '<div class="f' + (key ? ' key' : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
   }
 
-  function lessonHtml(r) {
+  function oneLine(t) {
+    return String(t || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function rowHtml(r, groupSize) {
     var approved = r.status === 'diluluskan';
-    var html = '<div class="lesson"><div class="lessonhead">'
+    var where = [r.tingkatan, r.kelas, r.namakelas].filter(function (x) { return x; }).join(' \u00b7 ');
+    var html = '<button type="button" class="rowitem" data-open="' + esc(r.id) + '">'
+      + '<span class="body">'
+      + '<span class="top"><span class="per">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
+      + '<span class="pill ' + (approved ? 'ok' : 'wait') + '">' + (approved ? 'Diluluskan' : 'Menunggu') + '</span></span>'
+      + '<span class="meta">' + esc(where) + (r.subjek ? ' \u00b7 ' + esc(r.subjek) : '') + (r.masa ? ' \u00b7 ' + esc(r.masa) : '') + '</span>'
+      + '<span class="one">' + esc(oneLine(r.diajar)) + '</span>'
+      + '</span><span class="chev">\u203a</span></button>';
+    return html;
+  }
+
+  function detailHtml(r) {
+    var approved = r.status === 'diluluskan';
+    var html = '<div class="backbar"><button type="button" id="backList">\u2039 Kembali ke senarai</button></div>';
+    html += '<div class="card"><div class="lessonhead">'
       + '<span class="num">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
       + (r.masa ? '<span class="pill">' + esc(r.masa) + '</span>' : '')
-      + (r.tingkatan ? '<span class="pill">' + esc(r.tingkatan) + '</span>' : '')
-      + (r.kelas ? '<span class="pill">' + esc(r.kelas) + '</span>' : '')
-      + (r.namakelas ? '<span class="pill">' + esc(r.namakelas) + '</span>' : '')
-      + (r.subjek ? '<span class="pill">' + esc(r.subjek) + '</span>' : '')
       + '<span class="pill ' + (approved ? 'ok' : 'wait') + '">' + (approved ? 'Diluluskan' : 'Menunggu') + '</span>'
       + '</div>';
+    html += field('Nama guru', r.teacher);
+    html += field('Sekolah', r.school);
+    html += field('Tingkatan', r.tingkatan);
+    html += field('Kelas', [r.kelas, r.namakelas].filter(function (x) { return x; }).join(' \u00b7 '));
+    html += field('Subjek', r.subjek);
+    html += field('Tarikh RPH', r.tarikh);
     html += field('Apa yang diajar dalam pelajaran ini', r.diajar, true);
     html += field('Tajuk', r.tajuk);
     html += field('Standard Kandungan / Standard Pembelajaran', r.standard);
@@ -278,8 +308,23 @@
     } else if (r.approvedAt) {
       html += '<div class="f"><div class="k">Disahkan</div><div class="v">' + esc(r.approvedAt) + '</div></div>';
     }
-    html += '<p><small>Diterima ' + esc(r.when) + ' &middot; ID ' + esc(r.id) + '</small></p></div>';
+    html += '<p><small>Diterima ' + esc(r.when) + ' \u00b7 ID ' + esc(r.id) + '</small></p></div>';
     return html;
+  }
+
+  function openDetail(id) {
+    var r = null;
+    for (var i = 0; i < DATA.length; i++) { if (DATA[i].id === id) { r = DATA[i]; break; } }
+    if (!r) return;
+    var keepY = window.pageYOffset || 0;
+    list.innerHTML = detailHtml(r);
+    var back = el('backList');
+    if (back) back.addEventListener('click', function () { render(); window.scrollTo(0, keepY); });
+    var link = list.querySelector('a[data-file]');
+    if (link) link.addEventListener('click', function (ev) { ev.preventDefault(); openFile(this.getAttribute('data-file'), this.getAttribute('data-name')); });
+    var ap = list.querySelector('button[data-approve]');
+    if (ap) ap.addEventListener('click', function () { approve(this.getAttribute('data-approve'), this); });
+    window.scrollTo(0, 0);
   }
 
   function fillFilter(id, values, allLabel) {
@@ -395,27 +440,18 @@
       g.rows.sort(function (a, b) { return lessonNum(a.pelajaran) - lessonNum(b.pelajaran); });
       html += '<div class="day"><div class="dayhead"><span class="who">' + esc(g.teacher || '(tanpa nama)') + '</span>'
         + '<span class="when">' + esc(g.tarikh || 'Tiada tarikh') + '</span></div>'
-        + '<div class="pills"><span class="pill">' + g.rows.length + ' pelajaran</span>'
-        + (g.school ? '<span class="pill">' + esc(g.school) + '</span>' : '')
         + '</div>';
       for (var m = 0; m < g.rows.length; m++) {
-        html += lessonHtml(g.rows[m]);
+        html += rowHtml(g.rows[m], g.rows.length);
       }
       html += '</div>';
     }
     list.innerHTML = html;
 
-    var links = list.querySelectorAll('a[data-file]');
-    for (var n = 0; n < links.length; n++) {
-      links[n].addEventListener('click', function (ev) {
-        ev.preventDefault();
-        openFile(this.getAttribute('data-file'), this.getAttribute('data-name'));
-      });
-    }
-    var aps = list.querySelectorAll('button[data-approve]');
-    for (var p2 = 0; p2 < aps.length; p2++) {
-      aps[p2].addEventListener('click', function () {
-        approve(this.getAttribute('data-approve'), this);
+    var rowsBtns = list.querySelectorAll('button[data-open]');
+    for (var n = 0; n < rowsBtns.length; n++) {
+      rowsBtns[n].addEventListener('click', function () {
+        openDetail(this.getAttribute('data-open'));
       });
     }
   }
