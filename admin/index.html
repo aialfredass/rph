@@ -81,6 +81,9 @@
   var PW = null;
   var isSetup = false;
   var DATA = [];
+  var HASMORE = false;
+  var LOADING = false;
+  var PAGE = 50;
 
   var gate = document.getElementById('gate');
   var app = document.getElementById('app');
@@ -288,7 +291,8 @@
     }
     list.innerHTML = sectionHtml('Menunggu', wait, 'Tiada RPH yang menunggu.')
       + sectionHtml('Diluluskan', ok, 'Belum ada RPH yang diluluskan.')
-      + sectionHtml('Ditolak', no, 'Belum ada RPH yang ditolak.');
+      + sectionHtml('Ditolak', no, 'Belum ada RPH yang ditolak.')
+      + '<p class="empty" id="more">' + (HASMORE ? 'Tatal ke bawah untuk memuatkan lagi.' : 'Itu semua hantaran.') + '</p>';
     var rowsBtns = list.querySelectorAll('button[data-open]');
     for (var n = 0; n < rowsBtns.length; n++) {
       rowsBtns[n].addEventListener('click', function () {
@@ -306,17 +310,49 @@
 
   function load() {
     if (!PW) { showGate(isSetup); return; }
+    LOADING = true;
     list.innerHTML = '<div class="card"><small>Memuatkan...</small></div>';
     var pw = PW;
-    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: '' }).then(function (d) {
+    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: '', offset: 0, limit: PAGE }).then(function (d) {
+      LOADING = false;
       if (!d || !d.ok) {
         showGate(!!(d && d.setup));
         if (d && d.error) msg(d.error, 'err');
         return;
       }
-      setData(d.rows, d.total);
+      DATA = d.rows || [];
+      HASMORE = !!d.hasMore;
+      sub.textContent = d.total + ' hantaran. ' + DATA.length + ' dimuatkan.';
+      showApp();
+      render();
     }).catch(function () {
+      LOADING = false;
       list.innerHTML = '<div class="card">Tidak dapat menghubungi pelayan. Cuba lagi.</div>';
+    });
+  }
+
+  function loadMore() {
+    if (!PW || LOADING || !HASMORE) return;
+    LOADING = true;
+    var pw = PW;
+    var foot = el('more');
+    if (foot) foot.textContent = 'Memuatkan lagi...';
+    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: '', offset: DATA.length, limit: PAGE }).then(function (d) {
+      LOADING = false;
+      if (!d || !d.ok) return;
+      var seen = {};
+      for (var i = 0; i < DATA.length; i++) seen[DATA[i].id] = 1;
+      var add = d.rows || [];
+      for (var j = 0; j < add.length; j++) {
+        if (!seen[add[j].id]) DATA.push(add[j]);
+      }
+      HASMORE = !!d.hasMore;
+      sub.textContent = d.total + ' hantaran. ' + DATA.length + ' dimuatkan.';
+      render();
+    }).catch(function () {
+      LOADING = false;
+      var f2 = el('more');
+      if (f2) f2.textContent = 'Tidak dapat memuatkan lagi. Tatal ke bawah untuk cuba lagi.';
     });
   }
 
@@ -390,6 +426,12 @@
   });
 
   pass.addEventListener('keydown', function (e) { if (e.key === 'Enter') goBtn.click(); });
+
+  window.addEventListener('scroll', function () {
+    if (!PW || LOADING || !HASMORE) return;
+    var nearBottom = (window.innerHeight + window.pageYOffset) > (document.body.offsetHeight - 600);
+    if (nearBottom) loadMore();
+  });
 
   /* Always ask first: no stored session, no remembered password. */
   jsonp({ fn: 'status' }).then(function (s) {
