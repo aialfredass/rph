@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hantar RPH</title>
-<meta name="description" content="Hantar Rancangan Pengajaran Harian (RPH) — taip atau muat naik fail.">
+<meta name="description" content="Hantar Rancangan Pengajaran Harian (RPH) — satu pelajaran 30 minit, taip atau muat naik fail.">
 <style>
   :root{--green:#1d7a4f;--ink:#17211c;--muted:#5a6b62;--line:#cfd8d2;--bg:#f4f6f5}
   *{box-sizing:border-box}
@@ -14,14 +14,19 @@
   h1{font-size:21px;margin:6px 0 6px;letter-spacing:-.01em}
   .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
   .card{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(23,33,28,.03)}
+  .card h2{font-size:14px;margin:0 0 4px;color:#33443b;letter-spacing:.01em}
   label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#33443b}
-  label:first-child{margin-top:0}
-  input[type=text],input[type=date],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}
+  input[type=text],input[type=date],textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}
+  select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#6b7d73 50%),linear-gradient(135deg,#6b7d73 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 14px) 20px;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
   input[type=file]{width:100%;font-size:14px;padding:6px 0}
-  textarea{min-height:150px;resize:vertical;line-height:1.45}
+  textarea{min-height:96px;resize:vertical;line-height:1.45}
+  textarea.tall{min-height:150px}
   .row{display:flex;gap:10px}
   .row>div{flex:1;min-width:0}
   @media (max-width:480px){.row{display:block}}
+  .fixed{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eef3f0;border:1px solid #dde6e1;border-radius:10px;padding:12px;font-size:15px;color:#33443b}
+  .fixed b{font-size:16px;color:var(--ink)}
+  .req{color:#a12b1f}
   button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit}
   button:disabled{opacity:.55}
   .hint{font-size:12px;color:#6b7d73;margin-top:8px;line-height:1.4}
@@ -39,21 +44,38 @@
 <main>
   <header>
     <h1>Hantar RPH</h1>
-    <p class="sub">Taip Rancangan Pengajaran Harian anda di bawah, atau muat naik fail (PDF, Word atau gambar). Tiada akaun diperlukan.</p>
+    <p class="sub">Satu hantaran untuk satu pelajaran (30 minit). Isi butiran di bawah, atau muat naik fail jika RPH anda sudah siap. Tiada akaun diperlukan.</p>
   </header>
 
   <form id="f" novalidate>
     <div class="card">
-      <label for="teacher">Nama guru <span style="color:#a12b1f">*</span></label>
-      <input type="text" id="teacher" name="teacher" autocomplete="name" required>
+      <h2>Maklumat guru</h2>
+      <label for="teacher">Nama guru <span class="req">*</span></label>
+      <input type="text" id="teacher" name="teacher" autocomplete="name">
 
       <label for="school">Sekolah</label>
       <input type="text" id="school" name="school">
 
       <div class="row">
         <div>
-          <label for="kelas">Kelas / Subjek</label>
+          <label for="tingkatan">Tingkatan</label>
+          <select id="tingkatan" name="tingkatan">
+            <option value="">Pilih tingkatan</option>
+            <option value="Tingkatan 1">Tingkatan 1</option>
+            <option value="Tingkatan 2">Tingkatan 2</option>
+            <option value="Tingkatan 3">Tingkatan 3</option>
+          </select>
+        </div>
+        <div>
+          <label for="kelas">Nama kelas</label>
           <input type="text" id="kelas" name="kelas" placeholder="cth. 3 Amanah">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="subjek">Subjek</label>
+          <input type="text" id="subjek" name="subjek" placeholder="cth. Sejarah">
         </div>
         <div>
           <label for="tarikh">Tarikh RPH</label>
@@ -63,8 +85,49 @@
     </div>
 
     <div class="card">
+      <h2>Pelajaran</h2>
+      <label for="pelajaran">Pelajaran</label>
+      <select id="pelajaran" name="pelajaran">
+        <option value="Pelajaran 1">Pelajaran 1</option>
+        <option value="Pelajaran 2">Pelajaran 2</option>
+      </select>
+
+      <label for="masa">Masa</label>
+      <div class="fixed" id="masa"><span>Setiap pelajaran</span><b>30 minit</b></div>
+
+      <label for="diajar">Apa yang diajar dalam pelajaran ini <span class="req">*</span></label>
+      <textarea id="diajar" name="diajar" placeholder="cth. Punca dan kesan Zaman Air Batu di Asia Tenggara"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Butiran RPH</h2>
+
+      <label for="tajuk">Tajuk</label>
+      <input type="text" id="tajuk" name="tajuk">
+
+      <label for="standard">Standard Kandungan / Standard Pembelajaran</label>
+      <input type="text" id="standard" name="standard">
+
+      <label for="objektif">Objektif</label>
+      <textarea id="objektif" name="objektif"></textarea>
+
+      <label for="aktiviti">Aktiviti / Langkah Pengajaran</label>
+      <textarea id="aktiviti" name="aktiviti"></textarea>
+
+      <label for="bahan">Bahan Bantu Mengajar</label>
+      <input type="text" id="bahan" name="bahan">
+
+      <label for="penilaian">Penilaian</label>
+      <textarea id="penilaian" name="penilaian"></textarea>
+
+      <label for="refleksi">Refleksi</label>
+      <textarea id="refleksi" name="refleksi"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>RPH penuh atau fail</h2>
       <label for="text">RPH (taip di sini)</label>
-      <textarea id="text" name="text" placeholder="Mata pelajaran, kelas, tarikh, objektif, aktiviti, penilaian..."></textarea>
+      <textarea id="text" class="tall" name="text" placeholder="Jika RPH anda sudah ditulis penuh, tampal di sini."></textarea>
 
       <label for="file">Atau muat naik fail</label>
       <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx">
@@ -91,12 +154,15 @@
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycbx1ZJm29rvEv_r5Uj3W809MRNFZByfiApP7YFKQUqhL6JPm5j4J9r5qaOHvUNb2Gr5pBg/exec';
   var MAX = 8 * 1024 * 1024;
+  var FIELDS = ['school','tingkatan','kelas','subjek','tarikh','pelajaran','tajuk','standard','objektif','aktiviti','bahan','penilaian','refleksi','text'];
   var sending = false;
   var sent = false;
 
   var f = document.getElementById('f');
   var btn = document.getElementById('btn');
   var msg = document.getElementById('msg');
+
+  function val(id) { return document.getElementById(id).value.trim(); }
 
   function show(text, kind) {
     msg.textContent = text;
@@ -143,7 +209,7 @@
   function finish() {
     if (!sending) return;
     sending = false;
-    f.innerHTML = '<div class="card"><div class="tick">✓</div>'
+    f.innerHTML = '<div class="card"><div class="tick">&#10003;</div>'
       + '<h1 style="margin-top:0">Terima kasih</h1>'
       + '<p class="sub" style="margin-bottom:14px">RPH anda telah dihantar kepada pentadbir.</p>'
       + '<button type="button" id="again" style="background:#33443b">Hantar satu lagi</button></div>';
@@ -156,23 +222,24 @@
     ev.preventDefault();
     if (sending) return;
 
-    var teacher = document.getElementById('teacher').value.trim();
-    var text = document.getElementById('text').value.trim();
+    var teacher = val('teacher');
+    var diajar = val('diajar');
+    var text = val('text');
     var file = document.getElementById('file').files[0];
 
     if (!teacher) { show('Sila isi nama guru.', 'err'); return; }
-    if (!text && !file) { show('Sila taip RPH atau pilih fail.', 'err'); return; }
+    if (!diajar) { show('Sila nyatakan apa yang diajar dalam pelajaran ini.', 'err'); return; }
     if (file && file.size > MAX) { show('Fail melebihi 8MB. Sila kecilkan fail atau taip RPH.', 'err'); return; }
 
     var payload = {
       cid: newId(),
       teacher: teacher,
-      school: document.getElementById('school').value.trim(),
-      kelas: document.getElementById('kelas').value.trim(),
-      tarikh: document.getElementById('tarikh').value,
-      text: text,
-      website: document.getElementById('website').value
+      diajar: diajar,
+      pelajaran: document.getElementById('pelajaran').value,
+      masa: '30 minit',
+      website: val('website')
     };
+    FIELDS.forEach(function (k) { payload[k] = val(k); });
 
     sending = true;
     btn.disabled = true;
