@@ -143,13 +143,11 @@
     </div>
 
     <div class="card">
-      <h2>RPH penuh atau fail</h2>
+      <h2>RPH penuh</h2>
       <label for="text">RPH (taip di sini)</label>
       <textarea id="text" class="tall" name="text" placeholder="Jika RPH anda sudah ditulis penuh, tampal di sini."></textarea>
 
-      <label for="file">Atau muat naik fail</label>
-      <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx">
-      <div class="hint">Maksimum 8MB. Fail disimpan secara peribadi dan hanya boleh dibuka oleh pentadbir.</div>
+      <div class="hint">Muat naik fail tidak tersedia buat masa ini. Sila taip atau tampal RPH di atas.</div>
     </div>
 
     <div class="hp" aria-hidden="true">
@@ -260,7 +258,8 @@
     var teacher = val('teacher');
     var diajar = val('diajar');
     var text = val('text');
-    var file = document.getElementById('file').files[0];
+    var fileEl = document.getElementById('file');
+    var file = fileEl ? fileEl.files[0] : null;
 
     if (!teacher) { show('Sila isi nama guru.', 'err'); return; }
     if (!diajar) { show('Sila nyatakan apa yang diajar dalam pelajaran ini.', 'err'); return; }
