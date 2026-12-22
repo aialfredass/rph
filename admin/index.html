@@ -35,11 +35,18 @@
   .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
   .pill.wait{background:#fdf1dc;color:#8a5a10}
   .pill.ok{background:#e3f3e9;color:#15603d}
-  .approve{width:auto;margin:10px 0 0;padding:11px 16px;font-size:14px}
+  .approve{width:auto;margin:10px 8px 0 0;padding:12px 16px;font-size:14px}
+  .reject{width:auto;margin:10px 0 0;padding:12px 16px;font-size:14px;background:#fff;color:#a12b1f;border:1.5px solid #e0b4ae}
+  .pill.no{background:#fdecea;color:#a12b1f}
+  .acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
   .rowitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:8px 0 0;font-family:inherit;color:var(--ink)}
   .rowitem .body{flex:1;min-width:0}
   .rowitem .top{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:4px}
   .rowitem .per{font-weight:700;font-size:14px;color:var(--green)}
+  .state{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .state.wait{background:#fdf1dc;color:#8a5a10}
+  .state.ok{background:#e3f3e9;color:#15603d}
+  .state.no{background:#fdecea;color:#a12b1f}
   .rowitem .meta{font-size:12px;color:var(--muted)}
   .rowitem .subj{font-size:13px;font-weight:600;color:#33443b}
   .rowitem .one{font-size:13px;color:#3d5247;line-height:1.35;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -103,6 +110,7 @@
             <option value="">Semua status</option>
             <option value="menunggu">Menunggu</option>
             <option value="diluluskan">Diluluskan</option>
+            <option value="ditolak">Ditolak</option>
           </select>
         </div>
       </div>
@@ -260,17 +268,23 @@
     return '<div class="f' + (key ? ' key' : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
   }
 
+  function stateOf(r) {
+    if (r.status === 'diluluskan') return { cls: 'ok', label: 'Diluluskan' };
+    if (r.status === 'ditolak') return { cls: 'no', label: 'Ditolak' };
+    return { cls: 'wait', label: 'Menunggu' };
+  }
+
   function oneLine(t) {
     return String(t || '').replace(/\s+/g, ' ').trim();
   }
 
   function rowHtml(r, groupSize) {
-    var approved = r.status === 'diluluskan';
+    var st = stateOf(r);
     var where = [r.tingkatan, r.kelas, r.namakelas].filter(function (x) { return x; }).join(' \u00b7 ');
     var html = '<button type="button" class="rowitem" data-open="' + esc(r.id) + '">'
       + '<span class="body">'
       + '<span class="top"><span class="per">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
-      + '<span class="pill ' + (approved ? 'ok' : 'wait') + '">' + (approved ? 'Diluluskan' : 'Menunggu') + '</span></span>'
+      + '<span class="state ' + st.cls + '">' + st.label + '</span></span>'
       + '<span class="meta">' + esc(where) + (r.subjek ? ' \u00b7 ' + esc(r.subjek) : '') + (r.masa ? ' \u00b7 ' + esc(r.masa) : '') + '</span>'
       + '<span class="one">' + esc(oneLine(r.diajar)) + '</span>'
       + '</span><span class="chev">\u203a</span></button>';
@@ -279,11 +293,12 @@
 
   function detailHtml(r) {
     var approved = r.status === 'diluluskan';
+    var st = stateOf(r);
     var html = '<div class="backbar"><button type="button" id="backList">\u2039 Kembali ke senarai</button></div>';
     html += '<div class="card"><div class="lessonhead">'
       + '<span class="num">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
       + (r.masa ? '<span class="pill">' + esc(r.masa) + '</span>' : '')
-      + '<span class="pill ' + (approved ? 'ok' : 'wait') + '">' + (approved ? 'Diluluskan' : 'Menunggu') + '</span>'
+      + '<span class="state ' + st.cls + '">' + st.label + '</span>'
       + '</div>';
     html += field('Nama guru', r.teacher);
     html += field('Sekolah', r.school);
@@ -303,10 +318,16 @@
     if (r.fileName) {
       html += '<div class="f"><div class="k">Fail</div><div class="v"><a href="#" data-file="' + esc(r.fileId) + '" data-name="' + esc(r.fileName) + '">Buka fail: ' + esc(r.fileName) + '</a></div></div>';
     }
-    if (!approved) {
-      html += '<button type="button" class="approve" data-approve="' + esc(r.id) + '">Luluskan RPH ini</button>';
-    } else if (r.approvedAt) {
-      html += '<div class="f"><div class="k">Disahkan</div><div class="v">' + esc(r.approvedAt) + '</div></div>';
+    if (r.status === 'menunggu' || !r.status) {
+      html += '<div class="acts">'
+        + '<button type="button" class="approve" data-approve="' + esc(r.id) + '">Luluskan</button>'
+        + '<button type="button" class="reject" data-reject="' + esc(r.id) + '">Tolak</button>'
+        + '</div>';
+    } else {
+      html += '<div class="f"><div class="k">' + (approved ? 'Disahkan' : 'Ditolak') + '</div><div class="v">' + esc(r.approvedAt) + '</div></div>'
+        + '<div class="acts"><button type="button" class="reject" data-reject="' + esc(r.id) + '">Tukar kepada Ditolak</button>'
+        + (approved ? '' : '<button type="button" class="approve" data-approve="' + esc(r.id) + '">Tukar kepada Diluluskan</button>')
+        + '</div>';
     }
     html += '<p><small>Diterima ' + esc(r.when) + ' \u00b7 ID ' + esc(r.id) + '</small></p></div>';
     return html;
@@ -323,7 +344,9 @@
     var link = list.querySelector('a[data-file]');
     if (link) link.addEventListener('click', function (ev) { ev.preventDefault(); openFile(this.getAttribute('data-file'), this.getAttribute('data-name')); });
     var ap = list.querySelector('button[data-approve]');
-    if (ap) ap.addEventListener('click', function () { approve(this.getAttribute('data-approve'), this); });
+    if (ap) ap.addEventListener('click', function () { setStatus(this.getAttribute('data-approve'), 'approve', this); });
+    var rj = list.querySelector('button[data-reject]');
+    if (rj) rj.addEventListener('click', function () { setStatus(this.getAttribute('data-reject'), 'reject', this); });
     window.scrollTo(0, 0);
   }
 
@@ -477,21 +500,22 @@
     });
   }
 
-  function approve(id, btn) {
+  function setStatus(id, kind, btn) {
     if (!id || !PW) return;
+    if (kind === 'reject' && !confirm('Tolak RPH ini? Tindakan ini lebih sukar dibatalkan.')) return;
     btn.disabled = true;
-    btn.textContent = 'Mengesahkan...';
-    jsonp({ fn: 'approve', h: PW.h, n: PW.n, id: id }).then(function (r) {
+    btn.textContent = kind === 'reject' ? 'Menolak...' : 'Mengesahkan...';
+    jsonp({ fn: kind, h: PW.h, n: PW.n, id: id }).then(function (r) {
       if (r && r.ok) {
         load(lastTerm);
       } else {
         btn.disabled = false;
-        btn.textContent = 'Luluskan RPH ini';
+        btn.textContent = kind === 'reject' ? 'Tolak' : 'Luluskan';
         list.insertAdjacentHTML('afterbegin', '<div class="card">' + esc((r && r.error) || 'Tidak berjaya. Cuba lagi.') + '</div>');
       }
     }).catch(function () {
       btn.disabled = false;
-      btn.textContent = 'Luluskan RPH ini';
+      btn.textContent = kind === 'reject' ? 'Tolak' : 'Luluskan';
       list.insertAdjacentHTML('afterbegin', '<div class="card">Tidak dapat menghubungi pelayan.</div>');
     });
   }
