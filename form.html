@@ -54,9 +54,6 @@
       <label for="teacher">Nama guru <span class="req">*</span></label>
       <input type="text" id="teacher" name="teacher" autocomplete="name">
 
-      <label for="school">Sekolah</label>
-      <input type="text" id="school" name="school">
-
       <div class="row">
         <div>
           <label for="tingkatan">Tingkatan</label>
@@ -175,7 +172,7 @@
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycbx1ZJm29rvEv_r5Uj3W809MRNFZByfiApP7YFKQUqhL6JPm5j4J9r5qaOHvUNb2Gr5pBg/exec';
   var MAX = 8 * 1024 * 1024;
-  var FIELDS = ['school','tingkatan','kelas','namakelas','subjek','tarikh','tajuk','standard','objektif','aktiviti','bahan','penilaian','refleksi','text'];
+  var FIELDS = ['tingkatan','kelas','namakelas','subjek','tarikh','tajuk','standard','objektif','aktiviti','bahan','penilaian','refleksi','text'];
   var sending = false;
   var sent = false;
 

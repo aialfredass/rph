@@ -223,7 +223,6 @@
       + '<span class="state ' + st.cls + '">' + st.label + '</span>'
       + '</div>';
     html += field('Nama guru', r.teacher);
-    html += field('Sekolah', r.school);
     html += field('Tingkatan', r.tingkatan);
     html += field('Kelas', [r.kelas, r.namakelas].filter(function (x) { return x; }).join(' \u00b7 '));
     html += field('Subjek', r.subjek);
