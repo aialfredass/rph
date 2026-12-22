@@ -45,7 +45,7 @@
 <main>
   <header>
     <h1><a class="home" href="./">Hantar RPH</a></h1>
-    <p class="sub">Satu hantaran untuk satu pelajaran (30 minit). Isi butiran di bawah, atau muat naik fail jika RPH anda sudah siap. Tiada akaun diperlukan.</p>
+    <p class="sub">Satu hantaran untuk satu pelajaran (satu waktu, 30 minit). Isi butiran di bawah, atau muat naik fail jika RPH anda sudah siap. Tiada akaun diperlukan.</p>
   </header>
 
   <form id="f" novalidate>
@@ -65,13 +65,20 @@
             <option value="Tingkatan 1">Tingkatan 1</option>
             <option value="Tingkatan 2">Tingkatan 2</option>
             <option value="Tingkatan 3">Tingkatan 3</option>
+            <option value="Tingkatan 4">Tingkatan 4</option>
+            <option value="Tingkatan 5">Tingkatan 5</option>
           </select>
         </div>
         <div>
-          <label for="kelas">Nama kelas</label>
-          <input type="text" id="kelas" name="kelas" placeholder="cth. 3 Amanah">
+          <label for="kelas">Kelas</label>
+          <select id="kelas" name="kelas">
+            <option value="">Pilih kelas</option>
+          </select>
         </div>
       </div>
+
+      <label for="namakelas">Nama kelas (jika ada)</label>
+      <input type="text" id="namakelas" name="namakelas" placeholder="cth. 3 Amanah">
 
       <div class="row">
         <div>
@@ -91,10 +98,20 @@
       <select id="pelajaran" name="pelajaran">
         <option value="Pelajaran 1">Pelajaran 1</option>
         <option value="Pelajaran 2">Pelajaran 2</option>
+        <option value="Pelajaran 3">Pelajaran 3</option>
+        <option value="Pelajaran 4">Pelajaran 4</option>
+        <option value="Pelajaran 5">Pelajaran 5</option>
+        <option value="Pelajaran 6">Pelajaran 6</option>
+        <option value="Pelajaran 7">Pelajaran 7</option>
+        <option value="Pelajaran 8">Pelajaran 8</option>
+        <option value="Pelajaran 9">Pelajaran 9</option>
+        <option value="Pelajaran 10">Pelajaran 10</option>
+        <option value="Pelajaran 11">Pelajaran 11</option>
+        <option value="Pelajaran 12">Pelajaran 12</option>
       </select>
 
       <label for="masa">Masa</label>
-      <div class="fixed" id="masa"><span>Setiap pelajaran</span><b>30 minit</b></div>
+      <div class="fixed" id="masa"><span id="masalab">Pelajaran 1</span><b id="masaval">30 minit &middot; minit 1-30</b></div>
 
       <label for="diajar">Apa yang diajar dalam pelajaran ini <span class="req">*</span></label>
       <textarea id="diajar" name="diajar" placeholder="cth. Punca dan kesan Zaman Air Batu di Asia Tenggara"></textarea>
@@ -155,7 +172,7 @@
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycbx1ZJm29rvEv_r5Uj3W809MRNFZByfiApP7YFKQUqhL6JPm5j4J9r5qaOHvUNb2Gr5pBg/exec';
   var MAX = 8 * 1024 * 1024;
-  var FIELDS = ['school','tingkatan','kelas','subjek','tarikh','pelajaran','tajuk','standard','objektif','aktiviti','bahan','penilaian','refleksi','text'];
+  var FIELDS = ['school','tingkatan','kelas','namakelas','subjek','tarikh','tajuk','standard','objektif','aktiviti','bahan','penilaian','refleksi','text'];
   var sending = false;
   var sent = false;
 
@@ -164,6 +181,36 @@
   var msg = document.getElementById('msg');
 
   function val(id) { return document.getElementById(id).value.trim(); }
+
+  var kelasSel = document.getElementById('kelas');
+  var tingSel = document.getElementById('tingkatan');
+  var pelSel = document.getElementById('pelajaran');
+  var masaLab = document.getElementById('masalab');
+  var masaVal = document.getElementById('masaval');
+
+  function fillKelas() {
+    var keep = kelasSel.value;
+    kelasSel.innerHTML = '<option value="">Pilih kelas</option>';
+    for (var i = 1; i <= 8; i++) {
+      var o = document.createElement('option');
+      o.value = 'Kelas ' + i;
+      o.textContent = 'Kelas ' + i;
+      kelasSel.appendChild(o);
+    }
+    if (keep) kelasSel.value = keep;
+  }
+
+  function masaText() {
+    var n = Number((/Pelajaran\s*(\d+)/.exec(pelSel.value) || [0, 1])[1]);
+    var from = (n - 1) * 30 + 1;
+    var to = n * 30;
+    masaLab.textContent = 'Pelajaran ' + n + ' (30 minit)';
+    masaVal.textContent = 'minit ' + from + '-' + to;
+  }
+
+  fillKelas();
+  masaText();
+  pelSel.addEventListener('change', masaText);
 
   function show(text, kind) {
     msg.textContent = text;
@@ -236,8 +283,8 @@
       cid: newId(),
       teacher: teacher,
       diajar: diajar,
-      pelajaran: document.getElementById('pelajaran').value,
-      masa: '30 minit',
+      pelajaran: pelSel.value,
+      masa: masaVal.textContent,
       website: val('website')
     };
     FIELDS.forEach(function (k) { payload[k] = val(k); });

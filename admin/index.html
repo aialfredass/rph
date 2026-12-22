@@ -14,6 +14,13 @@
   h1 a.home{color:inherit;text-decoration:none;display:inline-block;padding:10px 4px;margin:-10px -4px;line-height:1.15}
   .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
   .card{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:16px;margin:12px 0}
+  .filters{background:#fff;border:1px solid #e2e8e4;border-radius:14px;padding:12px;margin:12px 0}
+  .filters .row{display:flex;gap:8px;margin-bottom:8px}
+  .filters .row>div{flex:1;min-width:0}
+  .filters label{font-size:12px;font-weight:600;color:#4a5f54;display:block;margin-bottom:4px}
+  select,input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  button{padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit;width:100%;margin-top:12px}
+  button:disabled{opacity:.55}
   .day{border:1px solid #dbe4df;border-radius:16px;background:#fbfcfb;padding:12px;margin:16px 0}
   .dayhead{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:2px 0 4px}
   .dayhead .who{font-size:16px;font-weight:700}
@@ -21,13 +28,6 @@
   .lesson{background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:10px 0 0}
   .lessonhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
   .lessonhead .num{font-weight:700;font-size:14px;color:var(--green)}
-  label{display:block;font-size:13px;font-weight:600;margin:0 0 8px;color:#33443b}
-  input[type=password],input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
-  button{padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit;width:100%;margin-top:12px}
-  button:disabled{opacity:.55}
-  .bar{display:flex;gap:8px;margin:12px 0}
-  .bar input{flex:1}
-  .bar button{width:auto;margin:0;padding:12px 16px;font-size:14px;background:#33443b}
   .msg{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;display:none}
   .msg.err{display:block;background:#fdecea;color:#a12b1f}
   .msg.ok{display:block;background:#e8f5ee;color:#15603d}
@@ -35,11 +35,12 @@
   .pill{display:inline-block;background:#eef3f0;border-radius:999px;padding:2px 9px;font-size:12px;color:#3d5247;margin:0 6px 4px 0}
   .pill.wait{background:#fdf1dc;color:#8a5a10}
   .pill.ok{background:#e3f3e9;color:#15603d}
-  .approve{width:auto;margin:10px 0 0;padding:10px 16px;font-size:14px}
-  .waiting{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
-  .waiting .count{font-size:13px;color:var(--muted)}
-  .waiting button{width:auto;margin:0;padding:9px 12px;font-size:13px;background:#33443b}
-  .waiting button.on{background:var(--green)}
+  .approve{width:auto;margin:10px 0 0;padding:11px 16px;font-size:14px}
+  .count{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .daybar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .daybar select{flex:1}
+  .daybar button{width:auto;margin:0;padding:11px 12px;font-size:13px;background:#33443b;white-space:nowrap}
+  .todaybtn{width:auto;margin:0;padding:9px 12px;font-size:13px;background:#33443b}
   .f{margin:10px 0 0}
   .f .k{font-size:12px;font-weight:700;color:#4a5f54;margin-bottom:2px}
   .f .v{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
@@ -63,13 +64,46 @@
   </div>
 
   <div id="app" style="display:none">
-    <div class="bar">
-      <input id="q" type="text" placeholder="Cari nama, tingkatan, tajuk, apa yang diajar...">
-      <button id="search" type="button">Cari</button>
-    </div>
-    <div class="waiting">
-      <span class="count" id="count"></span>
-      <button id="filter" type="button">Tunjuk yang menunggu sahaja</button>
+    <div class="filters">
+      <label>Hari</label>
+      <div class="daybar">
+        <button id="prevDay" type="button">&lsaquo; Sebelum</button>
+        <select id="fTarikh"></select>
+        <button id="nextDay" type="button">Seterusnya &rsaquo;</button>
+      </div>
+      <button id="today" type="button" class="todaybtn">Hari ini</button>
+      <div class="row" style="margin-top:10px">
+        <div>
+          <label for="fTingkatan">Tingkatan</label>
+          <select id="fTingkatan"><option value="">Semua</option></select>
+        </div>
+        <div>
+          <label for="fKelas">Kelas</label>
+          <select id="fKelas"><option value="">Semua</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="fGuru">Guru</label>
+          <select id="fGuru"><option value="">Semua guru</option></select>
+        </div>
+        <div>
+          <label for="fStatus">Status</label>
+          <select id="fStatus">
+            <option value="">Semua status</option>
+            <option value="menunggu">Menunggu</option>
+            <option value="diluluskan">Diluluskan</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="q">Carian</label>
+          <input id="q" type="text" placeholder="Nama, tajuk, apa yang diajar...">
+        </div>
+      </div>
+      <button id="search" type="button" style="margin-top:4px">Cari</button>
+      <p class="count" id="count"></p>
     </div>
     <div id="list"></div>
   </div>
@@ -84,8 +118,8 @@
      is asked again on every visit, and the server checks it on every request. */
   var PW = null;
   var isSetup = false;
-  var onlyWaiting = false;
   var lastTerm = '';
+  var DATA = [];
 
   var gate = document.getElementById('gate');
   var app = document.getElementById('app');
@@ -144,6 +178,7 @@
   function showGate(setup) {
     isSetup = !!setup;
     PW = null;
+    DATA = [];
     gate.style.display = 'block';
     app.style.display = 'none';
     list.innerHTML = '';
@@ -160,7 +195,36 @@
 
   function lessonNum(p) {
     var m = /Pelajaran\s*(\d+)/i.exec(String(p || ''));
-    return m ? Number(m[1]) : 9;
+    return m ? Number(m[1]) : 99;
+  }
+
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function isoOf(t) {
+    var s = String(t || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var m = /(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(s);
+    if (!m) return '';
+    var full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var mi = full.indexOf(m[2]);
+    if (mi < 0) {
+      for (var i = 0; i < full.length; i++) {
+        if (full[i].slice(0, 3) === m[2].slice(0, 3)) { mi = i; break; }
+      }
+    }
+    if (mi < 0) return '';
+    return m[3] + '-' + ('0' + (mi + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  }
+
+  function todayIso() {
+    var d = new Date(Date.now() + 8 * 3600000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function prettyDay(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return iso || '';
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
   }
 
   function dateKey(t) {
@@ -187,14 +251,15 @@
   }
 
   function lessonHtml(r) {
+    var approved = r.status === 'diluluskan';
     var html = '<div class="lesson"><div class="lessonhead">'
       + '<span class="num">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
       + (r.masa ? '<span class="pill">' + esc(r.masa) + '</span>' : '')
       + (r.tingkatan ? '<span class="pill">' + esc(r.tingkatan) + '</span>' : '')
       + (r.kelas ? '<span class="pill">' + esc(r.kelas) + '</span>' : '')
+      + (r.namakelas ? '<span class="pill">' + esc(r.namakelas) + '</span>' : '')
       + (r.subjek ? '<span class="pill">' + esc(r.subjek) + '</span>' : '')
-      + '<span class="pill ' + (r.status === 'diluluskan' ? 'ok' : 'wait') + '">'
-      + (r.status === 'diluluskan' ? 'Diluluskan' : 'Menunggu') + '</span>'
+      + '<span class="pill ' + (approved ? 'ok' : 'wait') + '">' + (approved ? 'Diluluskan' : 'Menunggu') + '</span>'
       + '</div>';
     html += field('Apa yang diajar dalam pelajaran ini', r.diajar, true);
     html += field('Tajuk', r.tajuk);
@@ -208,7 +273,7 @@
     if (r.fileName) {
       html += '<div class="f"><div class="k">Fail</div><div class="v"><a href="#" data-file="' + esc(r.fileId) + '" data-name="' + esc(r.fileName) + '">Buka fail: ' + esc(r.fileName) + '</a></div></div>';
     }
-    if (r.status !== 'diluluskan') {
+    if (!approved) {
       html += '<button type="button" class="approve" data-approve="' + esc(r.id) + '">Luluskan RPH ini</button>';
     } else if (r.approvedAt) {
       html += '<div class="f"><div class="k">Disahkan</div><div class="v">' + esc(r.approvedAt) + '</div></div>';
@@ -217,43 +282,104 @@
     return html;
   }
 
-  function render(data, term) {
-    if (!data || !data.ok) {
-      showGate(!!(data && data.setup));
-      if (data && data.error) msg(data.error, 'err');
-      return;
+  function fillFilter(id, values, allLabel) {
+    var sel = el(id);
+    var keep = sel.value;
+    var html = '<option value="">' + allLabel + '</option>';
+    var seen = {};
+    for (var i = 0; i < values.length; i++) {
+      var v = String(values[i] || '').trim();
+      if (!v || seen[v]) continue;
+      seen[v] = 1;
+      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
     }
-    showApp();
-    lastTerm = term || '';
-    var waitingCount = 0;
-    for (var w = 0; w < data.rows.length; w++) {
-      if (data.rows[w].status !== 'diluluskan') waitingCount++;
-    }
-    sub.textContent = data.total + ' hantaran. Menunjukkan ' + data.rows.length + ' terkini.';
-    el('count').textContent = waitingCount + ' daripada ' + data.rows.length + ' masih menunggu pengesahan.';
-    el('filter').className = onlyWaiting ? 'on' : '';
+    sel.innerHTML = html;
+    if (keep && seen[keep]) sel.value = keep;
+  }
 
-    var shown = [];
-    for (var v = 0; v < data.rows.length; v++) {
-      if (onlyWaiting && data.rows[v].status === 'diluluskan') continue;
-      shown.push(data.rows[v]);
+  function sortDatesDesc(a, b) { return dateKey(b) - dateKey(a); }
+
+  function buildFilters(rows) {
+    var dates = [], forms = [], classes = [], teachers = [];
+    for (var i = 0; i < rows.length; i++) {
+      var iso = isoOf(rows[i].tarikh);
+      if (iso) dates.push(iso);
+      forms.push(rows[i].tingkatan);
+      classes.push(rows[i].kelas);
+      teachers.push(rows[i].teacher);
     }
-    if (!shown.length) {
-      list.innerHTML = '<div class="card">' + (term ? 'Tiada hasil untuk carian itu.' : (onlyWaiting ? 'Tiada RPH yang menunggu. Semua sudah diluluskan.' : 'Tiada hantaran lagi.')) + '</div>';
+    var uniq = {};
+    var days = [];
+    for (var d = 0; d < dates.length; d++) {
+      if (!uniq[dates[d]]) { uniq[dates[d]] = 1; days.push(dates[d]); }
+    }
+    days.sort();
+    var sel = el('fTarikh');
+    var keep = sel.value;
+    var html = '';
+    for (var k = 0; k < days.length; k++) {
+      html += '<option value="' + esc(days[k]) + '">' + esc(prettyDay(days[k])) + '</option>';
+    }
+    sel.innerHTML = html;
+    if (keep && uniq[keep]) sel.value = keep;
+    else if (uniq[todayIso()]) sel.value = todayIso();
+    else if (days.length) sel.value = days[days.length - 1];
+
+    forms.sort();
+    classes.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); });
+    teachers.sort(function (a, b) { return String(a).localeCompare(String(b)); });
+    fillFilter('fTingkatan', forms, 'Semua tingkatan');
+    fillFilter('fKelas', classes, 'Semua kelas');
+    fillFilter('fGuru', teachers, 'Semua guru');
+  }
+
+  function stepDay(dir) {
+    var sel = el('fTarikh');
+    var i = sel.selectedIndex;
+    if (i < 0) return;
+    var j = i + dir;
+    if (j < 0 || j >= sel.options.length) return;
+    sel.selectedIndex = j;
+    render();
+  }
+
+  function render() {
+    var day = el('fTarikh').value, fF = el('fTingkatan').value, fK = el('fKelas').value;
+    var fG = el('fGuru').value, fS = el('fStatus').value;
+    var rows = [];
+    var waiting = 0;
+    var forDay = 0;
+    for (var i = 0; i < DATA.length; i++) {
+      var r = DATA[i];
+      if (r.status !== 'diluluskan') waiting++;
+      if (isoOf(r.tarikh) === day) forDay++;
+      if (day && isoOf(r.tarikh) !== day) continue;
+      if (fF && String(r.tingkatan) !== fF) continue;
+      if (fK && String(r.kelas) !== fK) continue;
+      if (fG && String(r.teacher) !== fG) continue;
+      if (fS && String(r.status) !== fS) continue;
+      rows.push(r);
+    }
+
+    el('count').textContent = (day ? prettyDay(day) : 'Semua hari') + ': ' + forDay + ' hantaran, '
+      + rows.length + ' dipaparkan. Jumlah keseluruhan ' + DATA.length + ', ' + waiting + ' masih menunggu.';
+
+    if (!rows.length) {
+      list.innerHTML = '<div class="card">' + (DATA.length ? 'Tiada RPH untuk hari atau penapis ini.' : 'Tiada hantaran lagi.') + '</div>';
       return;
     }
 
     var groups = {};
     var order = [];
-    for (var i = 0; i < shown.length; i++) {
-      var r = shown[i];
-      var key = String(r.teacher || '').toLowerCase() + '|' + String(r.tarikh || '');
+    for (var j = 0; j < rows.length; j++) {
+      var x = rows[j];
+      var key = String(x.teacher || '').toLowerCase() + '|' + String(x.tarikh || '');
       if (!groups[key]) {
-        groups[key] = { teacher: r.teacher, tarikh: r.tarikh, school: r.school, rows: [] };
+        groups[key] = { teacher: x.teacher, tarikh: x.tarikh, school: x.school, rows: [] };
         order.push(key);
       }
-      if (!groups[key].school && r.school) groups[key].school = r.school;
-      groups[key].rows.push(r);
+      if (!groups[key].school && x.school) groups[key].school = x.school;
+      groups[key].rows.push(x);
     }
 
     order.sort(function (a, b) {
@@ -266,18 +392,14 @@
     var html = '';
     for (var k = 0; k < order.length; k++) {
       var g = groups[order[k]];
-      g.rows.sort(function (a, b) {
-        var d = lessonNum(a.pelajaran) - lessonNum(b.pelajaran);
-        if (d) return d;
-        return String(a.when || '') < String(b.when || '') ? -1 : 1;
-      });
+      g.rows.sort(function (a, b) { return lessonNum(a.pelajaran) - lessonNum(b.pelajaran); });
       html += '<div class="day"><div class="dayhead"><span class="who">' + esc(g.teacher || '(tanpa nama)') + '</span>'
         + '<span class="when">' + esc(g.tarikh || 'Tiada tarikh') + '</span></div>'
         + '<div class="pills"><span class="pill">' + g.rows.length + ' pelajaran</span>'
         + (g.school ? '<span class="pill">' + esc(g.school) + '</span>' : '')
         + '</div>';
-      for (var j = 0; j < g.rows.length; j++) {
-        html += lessonHtml(g.rows[j]);
+      for (var m = 0; m < g.rows.length; m++) {
+        html += lessonHtml(g.rows[m]);
       }
       html += '</div>';
     }
@@ -291,8 +413,8 @@
       });
     }
     var aps = list.querySelectorAll('button[data-approve]');
-    for (var m = 0; m < aps.length; m++) {
-      aps[m].addEventListener('click', function () {
+    for (var p2 = 0; p2 < aps.length; p2++) {
+      aps[p2].addEventListener('click', function () {
         approve(this.getAttribute('data-approve'), this);
       });
     }
@@ -300,10 +422,20 @@
 
   function load(term) {
     if (!PW) { showGate(isSetup); return; }
+    lastTerm = term || '';
     list.innerHTML = '<div class="card"><small>Memuatkan...</small></div>';
     var pw = PW;
-    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: term || '' }).then(function (d) {
-      render(d, term || '');
+    jsonp({ fn: 'data', h: pw.h, n: pw.n, q: lastTerm }).then(function (d) {
+      if (!d || !d.ok) {
+        showGate(!!(d && d.setup));
+        if (d && d.error) msg(d.error, 'err');
+        return;
+      }
+      showApp();
+      DATA = d.rows || [];
+      sub.textContent = d.total + ' hantaran. Menunjukkan ' + DATA.length + ' terkini.';
+      buildFilters(DATA);
+      render();
     }).catch(function () {
       list.innerHTML = '<div class="card">Tidak dapat menghubungi pelayan. Cuba lagi.</div>';
     });
@@ -365,7 +497,11 @@
       if (r && r.ok) {
         pass.value = '';
         gm.className = 'msg';
-        render(r, '');
+        showApp();
+        DATA = r.rows || [];
+        sub.textContent = r.total + ' hantaran. Menunjukkan ' + DATA.length + ' terkini.';
+        buildFilters(DATA);
+        render();
       } else {
         PW = null;
         msg((r && r.error) || 'Gagal. Cuba lagi.', 'err');
@@ -379,11 +515,19 @@
 
   pass.addEventListener('keydown', function (e) { if (e.key === 'Enter') goBtn.click(); });
   el('search').addEventListener('click', function () { load(q.value); });
-  el('filter').addEventListener('click', function () {
-    onlyWaiting = !onlyWaiting;
-    load(lastTerm);
-  });
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(q.value); });
+  ['fTarikh', 'fTingkatan', 'fKelas', 'fGuru', 'fStatus'].forEach(function (id) {
+    el(id).addEventListener('change', render);
+  });
+  el('prevDay').addEventListener('click', function () { stepDay(-1); });
+  el('nextDay').addEventListener('click', function () { stepDay(1); });
+  el('today').addEventListener('click', function () {
+    var sel = el('fTarikh');
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === todayIso()) { sel.selectedIndex = i; break; }
+    }
+    render();
+  });
 
   /* Always ask first: no stored session, no remembered password. */
   jsonp({ fn: 'status' }).then(function (s) {
