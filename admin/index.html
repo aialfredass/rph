@@ -41,8 +41,10 @@
   .acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
   .rowitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #e2e8e4;border-radius:12px;padding:12px;margin:8px 0 0;font-family:inherit;color:var(--ink)}
   .rowitem .body{flex:1;min-width:0}
-  .rowitem .top{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:4px}
+  .rowitem .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}
   .rowitem .per{font-weight:700;font-size:14px;color:var(--green)}
+  .rowitem .who2{font-weight:700;font-size:15px;color:var(--ink)}
+  .rowitem .daytag{display:block;font-size:12px;color:#8a978f;margin-top:4px}
   .state{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
   .state.wait{background:#fdf1dc;color:#8a5a10}
   .state.ok{background:#e3f3e9;color:#15603d}
@@ -278,15 +280,18 @@
     return String(t || '').replace(/\s+/g, ' ').trim();
   }
 
-  function rowHtml(r, groupSize) {
+  function rowHtml(r) {
     var st = stateOf(r);
     var where = r.namakelas ? r.namakelas : [r.tingkatan, r.kelas].filter(function (x) { return x; }).join(' \u00b7 ');
+    var meta = [r.pelajaran, where, r.subjek, r.masa].filter(function (x) { return x; }).join(' \u00b7 ');
+    var day = prettyDay(isoOf(r.tarikh) || r.tarikh);
     var html = '<button type="button" class="rowitem" data-open="' + esc(r.id) + '">'
       + '<span class="body">'
-      + '<span class="top"><span class="per">' + esc(r.pelajaran || 'Pelajaran') + '</span>'
+      + '<span class="top"><span class="who2">' + esc(r.teacher || '(tanpa nama)') + '</span>'
       + '<span class="state ' + st.cls + '">' + st.label + '</span></span>'
-      + '<span class="meta">' + esc(where) + (r.subjek ? ' \u00b7 ' + esc(r.subjek) : '') + (r.masa ? ' \u00b7 ' + esc(r.masa) : '') + '</span>'
+      + '<span class="meta">' + esc(meta) + '</span>'
       + '<span class="one">' + esc(oneLine(r.diajar)) + '</span>'
+      + (day ? '<span class="daytag">' + esc(day) + '</span>' : '')
       + '</span><span class="chev">\u203a</span></button>';
     return html;
   }
@@ -437,37 +442,15 @@
       return;
     }
 
-    var groups = {};
-    var order = [];
-    for (var j = 0; j < rows.length; j++) {
-      var x = rows[j];
-      var key = String(x.teacher || '').toLowerCase() + '|' + String(x.tarikh || '');
-      if (!groups[key]) {
-        groups[key] = { teacher: x.teacher, tarikh: x.tarikh, school: x.school, rows: [] };
-        order.push(key);
-      }
-      if (!groups[key].school && x.school) groups[key].school = x.school;
-      groups[key].rows.push(x);
-    }
-
-    order.sort(function (a, b) {
-      var ga = groups[a], gb = groups[b];
-      var d = dateKey(gb.tarikh) - dateKey(ga.tarikh);
+    rows.sort(function (a, b) {
+      var d = String(a.teacher || '').toLowerCase().localeCompare(String(b.teacher || '').toLowerCase());
       if (d) return d;
-      return String(ga.teacher || '').toLowerCase() < String(gb.teacher || '').toLowerCase() ? -1 : 1;
+      return lessonNum(a.pelajaran) - lessonNum(b.pelajaran);
     });
 
     var html = '';
-    for (var k = 0; k < order.length; k++) {
-      var g = groups[order[k]];
-      g.rows.sort(function (a, b) { return lessonNum(a.pelajaran) - lessonNum(b.pelajaran); });
-      html += '<div class="day"><div class="dayhead"><span class="who">' + esc(g.teacher || '(tanpa nama)') + '</span>'
-        + '<span class="when">' + esc(g.tarikh ? prettyDay(isoOf(g.tarikh) || g.tarikh) : 'Tiada tarikh') + '</span></div>'
-        + '</div>';
-      for (var m = 0; m < g.rows.length; m++) {
-        html += rowHtml(g.rows[m], g.rows.length);
-      }
-      html += '</div>';
+    for (var k = 0; k < rows.length; k++) {
+      html += rowHtml(rows[k]);
     }
     list.innerHTML = html;
 
